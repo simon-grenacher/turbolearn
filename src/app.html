@@ -185,6 +185,12 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.0
 .kb:active{background:var(--line)}
 .kbd.num{max-width:420px}
 .kbd.num .kb{max-width:none;height:68px;font-size:30px}
+.zhaus{display:inline-flex;flex-direction:column;align-items:center}
+.zroof{width:270px;height:74px;background:#8a6f86;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font:700 22px var(--display);color:#fff}
+.zrow{display:flex;width:240px;border:3px solid var(--fg);border-top:none}
+.zrow span{flex:1;height:58px;display:flex;align-items:center;justify-content:center;font:700 26px var(--display);background:var(--panel-2)}
+.zrow span + span{border-left:3px solid var(--fg)}
+.zrow .hole{color:var(--orange)}
 .mauer{display:flex;flex-direction:column;align-items:center;gap:4px}
 .mauer div{display:flex;gap:4px}
 .mz{min-width:78px;padding:10px 8px;border:2px solid var(--line);border-radius:8px;font:700 24px var(--display);text-align:center;background:var(--panel-2)}
@@ -1341,6 +1347,7 @@ function legenHtml(q){
   const v = q.h*100 + q.z*10 + q.e;
   return `<div class="panel qcard legen" style="min-height:0"><div class="lprev">${v ? hzeSvg(v) : '<span class="muted">Tippe auf +, um Plättchen zu legen</span>'}</div>${row('h','Hunderterplatten','var(--fg)',q.h)}${row('z','Zehnerstangen','var(--blue)',q.z)}${row('e','Einerwürfel','var(--orange)',q.e)}</div>` + (R.fb ? '' : `<div class="actions"><button class="cta" data-a="check-legen" ${v ? '' : 'disabled'}>Prüfen</button></div>`);
 }
+function hausHtml(l, r){ const cell = v => `<span class="${v === null ? 'hole' : ''}">${v === null ? '?' : v}</span>`; return `<div class="zhaus"><div class="zroof">1000</div><div class="zrow">${cell(l)}${cell(r)}</div></div>`; }
 function mauerHtml(c, h){ const cell = k => `<span class="mz ${k===h?'hole':''}">${k===h?'?':c[k]}</span>`; return `<div class="mauer"><div>${cell('t')}</div><div>${cell('l')}${cell('r')}</div><div>${cell('a')}${cell('b')}${cell('c')}</div></div>`; }
 function lineSvg1000(val){ const W=600,pad=30,step=(W-2*pad)/1000; let t=''; for(let k=0;k<=1000;k+=50){ const x=pad+k*step, len=k%500===0?22:k%100===0?15:8; t+=`<line x1="${x}" y1="40" x2="${x}" y2="${40-len}" stroke="var(--muted)" stroke-width="${k%100===0?2:1}"/>`; if(k%500===0) t+=`<text x="${x}" y="64" text-anchor="middle" fill="var(--fg)" font-size="16" font-family="Lexend,sans-serif">${k}</text>`; } const ax=pad+val*step; return `<svg class="numline" viewBox="0 0 ${W} 110" role="img" aria-label="Rechenstrich"><line x1="${pad-10}" y1="40" x2="${W-pad+10}" y2="40" stroke="var(--fg)" stroke-width="2"/>${t}<path d="M${ax} 72 l-9 16 h18 z" fill="var(--orange)"/><path d="M${ax} 70 V46" stroke="var(--orange)" stroke-width="3"/></svg>`; }
 const MFAM = {
@@ -1349,7 +1356,7 @@ const MFAM = {
   nearest:'Welche Zahl ist am nächsten?', numline:'Zahlenstrahl', neighbors:'Nachbarzahlen', nachbarzehner:'Nachbarzehner', nachbarhunderter:'Nachbarhunderter',
   middle:'Zahl in der Mitte', sequence:'Zahlenfolgen', erg_zehner:'Ergänzen auf den Zehner', erg_hunderter:'Ergänzen auf den Hunderter', diff:'Unterschied',
   doublehalf:'Verdoppeln und Halbieren', money:'Geld bis 1000 Franken', plus:'Rechnen mit Hundertern',
-  pakete:'Wie viele sind es? (Packungen)', erg_1000:'Ergänzen auf 1000', mauer:'Zahlenmauern', cmp_sign:'Zeichen <, >, = einsetzen', seq_left:'Zahlenfolge nach links', kette:'Rechenkette (Stellenwerttafel)', regel:'Regel finden', odd_one:'Welche Zahl passt nicht?', pair_rule:'Warum passen die Paare?', prop:'Zahlen untersuchen', tafel:'Zahlentafel', between:'Zahlen dazwischen', rechenstrich:'Rechenstrich 0–1000', buch:'Tausenderbuch', setzen:'Zahlenstrahl: Zahl setzen', legen:'Zahl legen (Plättchen)'
+  pakete:'Wie viele sind es? (Packungen)', erg_1000:'Ergänzen auf 1000', mauer:'Zahlenmauern', cmp_sign:'Zeichen <, >, = einsetzen', seq_left:'Zahlenfolge nach links', kette:'Rechenkette (Stellenwerttafel)', regel:'Regel finden', odd_one:'Welche Zahl passt nicht?', pair_rule:'Warum passen die Paare?', prop:'Zahlen untersuchen', tafel:'Zahlentafel', between:'Zahlen dazwischen', rechenstrich:'Rechenstrich 0–1000', buch:'Tausenderbuch', haus:'Zahlenhaus 1000', reihe:'Zahlenreihen fortsetzen', setzen:'Zahlenstrahl: Zahl setzen', legen:'Zahl legen (Plättchen)'
 };
 function buildMathUnit(){
   const items = Object.keys(MFAM).map(f => ({id:'m1-'+f, unit:'m1', kind:'mq', fam:f, group:f}));
@@ -1364,7 +1371,7 @@ const EXAM_GOALS = [
   ['z4', 'Ich kenne Hunderterplatten, Zehnerstangen und Einerwürfel.', ['hze_read','legen']],
   ['z5', 'Ich kenne den Stellenwert jeder Ziffer.', ['stellenwert','kette']],
   ['z6', 'Ich finde mich am Zahlenstrahl zurecht und kenne die Nachbarzahlen.', ['numline','rechenstrich','setzen','neighbors','nachbarzehner','nachbarhunderter']],
-  ['z7', 'Ich ordne und untersuche Zahlen.', ['odd_one','pair_rule','prop','nearest']],
+  ['z7', 'Ich ordne und untersuche Zahlen.', ['odd_one','pair_rule','prop','nearest','reihe']],
 ];
 function buildExamUnit(){
   const items = EXAM_GOALS.flatMap(g => g[2].map(f => ({id:'mx-'+f, unit:'mx', kind:'mq', fam:f, group:g[0], w:6/g[2].length})));
@@ -1379,9 +1386,23 @@ function buildMathQ(item, forceType){
   let n;
   switch(item.fam){
     case 'pakete': { const v = pick([[100,'Büroklammern','Schachteln'],[20,'Trinkhalme','Packungen'],[200,'Reissnägel','Schachteln'],[10,'Taschentücher','Päckli'],[500,'Blatt Papier','Pakete'],[25,'Servietten','Packungen'],[150,'Perlen','Schachteln'],[50,'Franken','Fünfzigernoten']]); const k = rnd(2, Math.min(10, Math.floor(1000/v[0]))); n = k*v[0]; q.prompt = 'Wie viele sind es?'; q.mid = `${k} ${v[2]} mit je ${v[0]} ${v[1]}`; typed(n); q.sol = `${k} · ${v[0]} = ${n} ${v[1]}`; break; }
+    case 'haus': {
+      const a = pick([rnd(1,99)*10, rnd(1,99)*10, rnd(101,989), rnd(51,99), rnd(901,999), rnd(1,19)*50]), c = 1000 - a, left = Math.random() < .5;
+      q.prompt = 'Zahlenhaus: Beide Zahlen zusammen ergeben 1000'; q.visual = hausHtml(left ? a : null, left ? null : a); typed(c);
+      const t1 = Math.ceil(a/10)*10, t2 = Math.ceil(t1/100)*100, steps = [];
+      if(t1 > a) steps.push(`${a} + ${t1-a} = ${t1}`); if(t2 > t1) steps.push(`${t1} + ${t2-t1} = ${t2}`); if(t2 < 1000) steps.push(`${t2} + ${1000-t2} = 1000`);
+      q.sol = `${a} + ${c} = 1000` + (steps.length > 1 ? ` (${steps.join(', ')})` : ''); break;
+    }
+    case 'reihe': {
+      const step = pick([1,2,6,7,10,11,13,15,17,20]), s0 = rnd(200, 1000 - 5*step - 1), seq = [0,1,2,3,4].map(k => s0 + k*step);
+      const hole = b < 2 ? 3 : pick([3,4,4,1,2]); n = seq[hole];
+      q.prompt = 'Setze die Zahlenreihe fort'; q.mid = seq.map((x,k) => k === hole ? '___' : k > hole && hole >= 3 ? null : x).filter(x => x !== null).join(', ');
+      typed(n); if(!q.keyboard) q.opts = numOpts(n, [n+1, n-1, n+step, n-step, n+10, n-10].filter(x => x !== n && x > 0 && x <= 1000));
+      q.sol = `Immer +${step}: ${seq.join(', ')}`; break;
+    }
     case 'erg_1000': { const a = pick([rnd(1,9)*100, rnd(1,19)*50, rnd(90,99)*10, rnd(990,999)]); q.prompt = 'Ergänze auf 1000'; q.mid = `${a} + ___ = 1000`; typed(1000-a); q.sol = `${a} + ${1000-a} = 1000`; break; }
     case 'mauer': { const top = pick([100,500,1000,1000]), unit = top/10; const bb = rnd(1,4)*unit, rest = top-2*bb, a = rnd(1, rest/unit-1)*unit, c = rest-a; const cells = {t:top, l:a+bb, r:bb+c, a, b:bb, c}; const hide = pick(['l','r','a','c','t']); n = cells[hide]; q.prompt = 'Ergänze die Zahlenmauer'; q.visual = mauerHtml(cells, hide); typed(n); q.sol = `Es fehlt ${n}. Jeder Stein ist die Summe der zwei Steine darunter.`; break; }
-    case 'cmp_sign': { const v = pick([() => { const a = rnd(100,999), s = String(a); return [a, +(s[0]+s[2]+s[1]), String(a), String(+(s[0]+s[2]+s[1]))]; }, () => { const h = rnd(1,9)*100, z = rnd(1,9), e = rnd(1,9); return [h+z*10+e, h+e*10+z, `${h} + ${z*10} + ${e}`, `${h} + ${e} + ${z*10}`]; }, () => { const h = rnd(1,9), e = rnd(1,9); return [h*100+e, e*100+h, `${h*100} + ${e}`, `${h} + ${e*100}`]; }, () => { const a = rnd(101,989), b = a+pick([1,-1,10,-10,9]); return [a, b, numWordDe(a), numWordDe(b)]; }, () => { const a = rnd(101,999); return [a, a, String(a), `${Math.floor(a/100)*100} + ${a%100}`]; }])(); const sign = v[0] > v[1] ? '>' : v[0] < v[1] ? '<' : '='; q.prompt = 'Welches Zeichen passt?'; q.mid = `${v[2]}  ___  ${v[3]}`; q.opts = ['<','=','>'].map(t => ({t, ok:t === sign})); q.sol = `${v[2]} ${sign} ${v[3]}`; break; }
+    case 'cmp_sign': { const v = pick([() => { let a, c; do { a = rnd(102,998); const d = String(a).split(''), p = pick([[0,2,1],[1,0,2],[2,1,0],[1,2,0],[2,0,1]]); c = +(p.map(k => d[k]).join('')); } while(c === a || c < 100); return [a, c, String(a), String(c)]; }, () => { const a = rnd(100,999), s = String(a); return [a, +(s[0]+s[2]+s[1]), String(a), String(+(s[0]+s[2]+s[1]))]; }, () => { const h = rnd(1,9)*100, z = rnd(1,9), e = rnd(1,9); return [h+z*10+e, h+e*10+z, `${h} + ${z*10} + ${e}`, `${h} + ${e} + ${z*10}`]; }, () => { const h = rnd(1,9), e = rnd(1,9); return [h*100+e, e*100+h, `${h*100} + ${e}`, `${h} + ${e*100}`]; }, () => { const a = rnd(101,989), b = a+pick([1,-1,10,-10,9]); return [a, b, numWordDe(a), numWordDe(b)]; }, () => { const a = rnd(101,999); return [a, a, String(a), `${Math.floor(a/100)*100} + ${a%100}`]; }])(); const sign = v[0] > v[1] ? '>' : v[0] < v[1] ? '<' : '='; q.prompt = 'Welches Zeichen passt?'; q.mid = `${v[2]}  ___  ${v[3]}`; q.opts = ['<','=','>'].map(t => ({t, ok:t === sign})); q.sol = `${v[2]} ${sign} ${v[3]}`; break; }
     case 'seq_left': { const step = pick([50,20,10,5,2,25,100]), off = (step === 10 || step === 2) ? rnd(0, step-1) : 0; const s0 = rnd(4, Math.floor(1000/step)-4)*step + off; const seq = [1,2,3].map(k => s0+k*step); if(seq[2] > 1000) return buildMathQ(item); n = s0; q.prompt = 'Wie geht die Folge nach links weiter?'; q.mid = `___, ${seq.join(', ')}`; typed(n); q.sol = `Immer ${step} weniger: ${n}, ${seq.join(', ')}`; break; }
     case 'kette': { let v = rnd(1,7)*100 + rnd(0,9)*10 + rnd(0,9); const start = v, steps = []; let g = 0; while(steps.length < 3 && g++ < 50){ const st = pick([100,10,1,-1,-10,100,11,-100]); if(v+st < 0 || v+st > 1000) continue; v += st; steps.push(st); } n = v; const txt = `${start} ${steps.map(x => (x > 0 ? '+ ' : '− ') + Math.abs(x)).join(' ')}`; q.prompt = 'Rechne Schritt für Schritt'; q.mid = txt + ' = ___'; typed(n); q.sol = txt + ' = ' + n; break; }
     case 'regel': { const op = pick(['+','+','−']), inc = pick([100,10,100,-10]), c = op === '+' ? pick([1,10,11,40,20,100]) : pick([1,10,50,100]); const b0 = op === '+' ? rnd(1,5)*100 + pick([0,50,99,8,60]) : rnd(5,8)*100 + pick([0,50,20]); const lines = [0,1,2,3].map(k => { const x = b0 + k*inc; return [x, op === '+' ? x+c : x-c]; }); if(lines.some(l => l[0] <= 0 || l[1] < 0 || l[1] > 1000)) return buildMathQ(item); n = lines[3][1]; q.prompt = 'Finde die Regel. Rechne die nächste Aufgabe.'; q.visual = `<div class="rlist">${lines.slice(0,3).map(l => `<div>${l[0]} ${op} ${c} = ${l[1]}</div>`).join('')}<div class="hl">${lines[3][0]} ${op} ${c} = ?</div></div>`; typed(n); q.sol = `${lines[3][0]} ${op} ${c} = ${n}`; break; }
@@ -1438,7 +1459,7 @@ function buildMathQ(item, forceType){
     case 'compare': {
       const a = rnd(100, 999), s = String(a); let c = pick([+(s[0]+s[2]+s[1]), +(s[1]+s[0]+s[2]), a + pick([1,10,100,-1,-10,-100])]);
       if(c === a || c < 10) c = a + 9; if(Math.random() < .12){ c = a * 10 + rnd(0,9); }
-      const mx = Math.max(a, c); q.prompt = 'Welche Zahl ist grösser?'; q.opts = shuffle([{t:String(a), ok:a === mx}, {t:String(c), ok:c === mx}]); q.sol = Math.max(a,c) + ' > ' + Math.min(a,c); break;
+      const mx = Math.max(a, c); q.prompt = 'Welche Zahl ist grösser?'; q.opts = shuffle([{t:String(a), ok:a === mx}, {t:String(c), ok:c === mx}]); q.sol = Math.max(a,c) + ' > ' + Math.min(a,c) + ' (zuerst die Hunderter vergleichen, dann die Zehner, dann die Einer)'; break;
     }
     case 'order': {
       const base = rnd(1, 8) * 100 + rnd(0, 60), set = new Set();
@@ -1466,8 +1487,8 @@ function buildMathQ(item, forceType){
     case 'erg_hunderter': { do { n = rnd(11, 98) * 10; } while(n % 100 === 0); const t = Math.ceil(n/100)*100; q.prompt = 'Ergänze auf den nächsten Hunderter'; q.mid = `${n} + ___ = ${t}`; typed(t - n); q.opts = b >= 3 ? null : numOpts(t-n, [t-n+10, t-n-10, 100-(t-n), t-n+100].filter(x => x > 0 && x !== t-n)); q.sol = `${n} + ${t-n} = ${t}`; break; }
     case 'diff': { const a = rnd(10, 60) * 10 + pick([0,0,5]), c = a + rnd(5, 45) * 10 + pick([0,5,9]); q.prompt = 'Wie gross ist der Unterschied?'; q.mid = `zwischen ${a} und ${c}`; typed(c - a); q.sol = `${c} − ${a} = ${c-a}`; break; }
     case 'doublehalf': {
-      if(Math.random() < .5){ n = pick([rnd(1,49)*10, rnd(11,49), 125, 250, rnd(1,4)*100+rnd(1,4)*10]); q.prompt = 'Verdopple die Zahl (mal 2)'; q.big = String(n); typed(n*2); q.sol = `${n} + ${n} = ${n*2}`; }
-      else { n = pick([1000, 880, 720, 412, 500, 600, 260, 840, 480]) ; if(Math.random() < .5) n = rnd(5, 50) * 20; q.prompt = 'Halbiere die Zahl (durch 2)'; q.big = String(n); typed(n/2); q.sol = `${n} : 2 = ${n/2}`; }
+      if(Math.random() < .5){ n = pick([rnd(11,49)*10, rnd(11,49), rnd(11,49), rnd(15,49)*10, 125, 250, rnd(1,4)*100+rnd(1,4)*10]); q.prompt = 'Verdopple die Zahl (mal 2)'; q.big = String(n); typed(n*2); q.sol = `${n} + ${n} = ${n*2}`; }
+      else { n = pick([1000, 880, 720, 412, 500, 600, 260, 840, 480, 450, 510, 700, 940, 70, 74, 52]); const r = Math.random(); if(r < .3) n = rnd(21, 49) * 2; else if(r < .7) n = rnd(21, 99) * 10; q.prompt = 'Halbiere die Zahl (durch 2)'; q.big = String(n); typed(n/2); q.sol = `${n} : 2 = ${n/2}` + (n >= 100 && n % 20 ? ` (${n - n%100} : 2 = ${(n - n%100)/2}, ${n%100} : 2 = ${(n%100)/2})` : ''); }
       break;
     }
     case 'money': {
@@ -1653,10 +1674,10 @@ GOALS.m1 = [
   {lvl:'Grund', t:'Ich lese und schreibe Zahlwörter (vier-hundert-acht-und-siebzig).', ids:() => byGroup('m1','zahlwort','zahlwort_rev'), need:3},
   {lvl:'Grund', t:'Ich vergleiche und ordne Zahlen bis 1000.', ids:() => byGroup('m1','compare','order','nearest','cmp_sign','between','tafel','buch'), need:3},
   {lvl:'Grund', t:'Ich finde mich am Zahlenstrahl zurecht (Nachbarzahlen, Nachbarzehner, Mitte).', ids:() => byGroup('m1','numline','neighbors','nachbarzehner','nachbarhunderter','middle','rechenstrich','setzen'), need:3},
-  {lvl:'Grund', t:'Ich zähle in Schritten und setze Zahlenfolgen fort.', ids:() => byGroup('m1','sequence','seq_left','kette','regel'), need:4},
+  {lvl:'Grund', t:'Ich zähle in Schritten und setze Zahlenfolgen fort.', ids:() => byGroup('m1','sequence','seq_left','kette','regel','reihe'), need:4},
   {lvl:'Profi', t:'Ich ergänze auf den nächsten Zehner und Hunderter.', ids:() => byGroup('m1','erg_zehner','erg_hunderter'), need:4},
   {lvl:'Profi', t:'Ich verdopple, halbiere, rechne mit Geld und berechne Unterschiede.', ids:() => byGroup('m1','doublehalf','money','diff','plus'), need:4},
-  {lvl:'Grund', t:'Ich ergänze auf 1000 und löse Zahlenmauern.', ids:() => byGroup('m1','erg_1000','mauer'), need:3},
+  {lvl:'Grund', t:'Ich ergänze auf 1000 und löse Zahlenmauern.', ids:() => byGroup('m1','erg_1000','mauer','haus'), need:3},
   {lvl:'Profi', t:'Ich untersuche Zahlen: Eigenschaften, Regeln, welche Zahl nicht passt.', ids:() => byGroup('m1','odd_one','pair_rule','prop'), need:4},
 ];
 GOALS.mx = EXAM_GOALS.map(g => ({lvl:'Grund', t:g[1], ids:() => byGroup('mx', g[0]), need:3}));
