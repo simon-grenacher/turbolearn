@@ -229,6 +229,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.0
 .lo.sel .lnum{background:var(--orange);border-color:var(--orange);color:#000}
 .lo.ok .lnum{background:var(--good);border-color:var(--good);color:#000}
 .lo.no .lnum{background:var(--bad);border-color:var(--bad);color:#000}
+.e4scene{width:min(100%,420px);height:auto}
 .tafel{display:grid;grid-template-columns:repeat(3,76px);gap:4px}
 .tafel span{border:2px solid var(--line);border-radius:6px;padding:10px 0;text-align:center;font:700 22px var(--display);background:var(--panel-2)}
 .numline{width:100%;max-width:640px}
@@ -513,8 +514,137 @@ const UNITS = [
       ['Close your eyes.','Schliess deine Augen.','🙈','action','command'],
       ['Sit down.','Setz dich hin.','🪑','action','command'],
     ])
+  },
+  { id:'u4', subject:'Englisch', name:'Unit 4', title:'My house', sub:'Haus, Zimmer, Möbel, Haustiere, in/on/under, there is/are',
+    items: mk('u4', [
+      ['a house','ein Haus','🏠','word','rooms'],
+      ['an apartment','eine Wohnung','🏢','word','rooms'],
+      ['a bathroom','ein Badezimmer','🚿','word','rooms'],
+      ['a bedroom','ein Schlafzimmer','','word','rooms'],
+      ['a garden','ein Garten','🌳','word','rooms'],
+      ['a hall','eine Eingangshalle','🚪','word','rooms'],
+      ['a kitchen','eine Küche','🍳','word','rooms'],
+      ['a living room','ein Wohnzimmer','','word','rooms'],
+      ['a dining room','ein Esszimmer','🍽️','word','rooms'],
+      ['a bath','ein Bad','🛁','word','furniture',['eine Badewanne']],
+      ['a bed','ein Bett','🛏️','word','furniture'],
+      ['a chair','ein Stuhl','🪑','word','furniture'],
+      ['a table','ein Tisch','','word','furniture'],
+      ['a lamp','eine Lampe','💡','word','furniture'],
+      ['a sofa','ein Sofa','🛋️','word','furniture'],
+      ['a TV','ein Fernseher','📺','word','furniture'],
+      ['a cat','eine Katze','🐈','word','pets'],
+      ['a fish','ein Fisch','🐟','word','pets'],
+      ['a parrot','ein Papagei','🦜','word','pets'],
+      ['a hamster','ein Hamster','🐹','word','pets'],
+      ['a rabbit','ein Kaninchen','🐰','word','pets'],
+      ['a spider','eine Spinne','🕷️','word','pets'],
+      ['in','in','','word','where'],
+      ['on','auf','','word','where'],
+      ['under','unter','','word','where'],
+      ['Where is mum?','Wo ist Mama?','','phrase','where'],
+      ["She's in the kitchen.",'Sie ist in der Küche.','','phrase','where'],
+      ['Where is my jumper?','Wo ist mein Pullover?','','phrase','where'],
+      ["It's on the bed.",'Es ist auf dem Bett.','','phrase','where'],
+      ['There is a bag on the floor.','Da ist eine Tasche auf dem Boden.','','phrase','there',['Es hat eine Tasche auf dem Boden.']],
+      ['There are five chairs in the dining room.','Da sind fünf Stühle im Esszimmer.','','phrase','there',['Es hat fünf Stühle im Esszimmer.']],
+      ["There's a spider!",'Da hat’s eine Spinne!','🕷️','phrase','there'],
+    ]).concat([
+      {id:'u4-x-prep', unit:'u4', kind:'e4x', fam:'prep', en:'in / on / under', de:'Wo ist es? (Bild)', group:'xprep'},
+      {id:'u4-x-where', unit:'u4', kind:'e4x', fam:'where', en:'Where is …? It’s …', de:'Wo ist …? (Bild)', group:'xprep'},
+      {id:'u4-x-there', unit:'u4', kind:'e4x', fam:'there', en:'There is / There are', de:'Da ist / Da sind', group:'xthere'},
+      {id:'u4-x-tf', unit:'u4', kind:'e4x', fam:'tf', en:'True or False? (Bild)', de:'Richtig oder falsch?', group:'xthere'},
+      {id:'u4-x-plural', unit:'u4', kind:'e4x', fam:'plural', en:'one chair – two chairs', de:'Mehrzahl', group:'xplural'},
+    ])
   }
 ];
+/* ---------------- Englisch Unit 4: Bilder-Aufgaben (in/on/under, there is/are) ---------------- */
+const E4_PLACE = {
+  table:{prep:['on','under']}, chair:{prep:['on','under']}, bed:{prep:['on','under']}, sofa:{prep:['on','under']},
+  tank:{prep:['in','on','under'], only:['fish','spider','cat']}, 'pencil case':{prep:['in','on'], only:['pencil','spider']}, box:{prep:['in','on','under']},
+};
+const E4_OBJ = {cat:['🐈','cats'], ball:['⚽','balls'], rabbit:['🐰','rabbits'], spider:['🕷️','spiders'], hamster:['🐹','hamsters'], parrot:['🦜','parrots'], book:['📕','books'], jumper:['🧥','jumpers'], bag:['🎒','bags'], fish:['🐟','fish'], pencil:['✏️','pencils']};
+const E4_NUM = ['zero','one','two','three','four','five'];
+const E4_PLURAL = [['chair','chairs'],['table','tables'],['lamp','lamps'],['bed','beds'],['cat','cats'],['parrot','parrots'],['hamster','hamsters'],['rabbit','rabbits'],['spider','spiders'],['fish','fish'],['sofa','sofas'],['house','houses'],['garden','gardens'],['kitchen','kitchens'],['bedroom','bedrooms'],['bag','bags'],['jumper','jumpers'],['book','books']];
+function e4Pick(){
+  const place = pick(Object.keys(E4_PLACE)), P = E4_PLACE[place];
+  const objs = P.only || Object.keys(E4_OBJ).filter(o => o !== 'fish' && o !== 'pencil');
+  let obj = pick(objs); if(place === 'tank' && Math.random() < .6) obj = 'fish';
+  return {place, obj, prep:pick(P.prep)};
+}
+function e4Scene(place, prep, emo, n){
+  n = n || 1; const W = 360, H = 240, cx = 180, L = 'var(--fg)', F = 'var(--panel-2)';
+  let shape = '', y;
+  if(place === 'table'){ shape = `<rect x="80" y="110" width="200" height="14" rx="3" fill="#8b5a2b"/><rect x="92" y="124" width="10" height="90" fill="#8b5a2b"/><rect x="258" y="124" width="10" height="90" fill="#8b5a2b"/>`; y = {on:100, under:200}[prep]; }
+  if(place === 'chair'){ shape = `<rect x="230" y="40" width="12" height="90" fill="#a0522d"/><rect x="110" y="118" width="132" height="14" rx="3" fill="#a0522d"/><rect x="116" y="132" width="10" height="82" fill="#a0522d"/><rect x="230" y="132" width="10" height="82" fill="#a0522d"/>`; y = {on:108, under:202}[prep]; }
+  if(place === 'bed'){ shape = `<rect x="60" y="80" width="16" height="134" fill="#5b6fd8"/><rect x="60" y="122" width="250" height="38" rx="6" fill="#5b6fd8"/><rect x="80" y="112" width="226" height="14" rx="6" fill="#e9ecf5"/><rect x="70" y="160" width="10" height="54" fill="#3c4bb0"/><rect x="292" y="160" width="10" height="54" fill="#3c4bb0"/>`; y = {on:104, under:206}[prep]; }
+  if(place === 'sofa'){ shape = `<rect x="70" y="70" width="220" height="60" rx="14" fill="#c0392b"/><rect x="50" y="110" width="260" height="44" rx="10" fill="#e74c3c"/><rect x="70" y="154" width="10" height="56" fill="#7b241c"/><rect x="280" y="154" width="10" height="56" fill="#7b241c"/>`; y = {on:104, under:204}[prep]; }
+  if(place === 'tank'){ shape = `<rect x="100" y="60" width="160" height="110" rx="10" fill="rgba(91,149,255,.25)" stroke="#5b95ff" stroke-width="4"/><rect x="104" y="80" width="152" height="86" rx="6" fill="rgba(91,149,255,.25)"/><rect x="80" y="172" width="200" height="10" rx="3" fill="#8b5a2b"/><rect x="170" y="182" width="20" height="14" fill="#8b5a2b"/>`; y = {in:140, on:52, under:226}[prep]; }
+  if(place === 'pencil case'){ shape = `<rect x="90" y="120" width="180" height="70" rx="30" fill="rgba(245,197,24,.35)" stroke="#f5c518" stroke-width="4"/><path d="M110 122 h140" stroke="#f5c518" stroke-width="4" stroke-dasharray="6 5"/>`; y = {in:170, on:112}[prep]; }
+  if(place === 'box'){ shape = `<rect x="110" y="110" width="140" height="80" fill="rgba(160,82,45,.45)" stroke="#a0522d" stroke-width="4"/><path d="M110 110 l-20 -20 M250 110 l20 -20" stroke="#a0522d" stroke-width="4"/><rect x="90" y="190" width="180" height="8" fill="#8b5a2b"/><rect x="100" y="198" width="10" height="24" fill="#8b5a2b"/><rect x="250" y="198" width="10" height="24" fill="#8b5a2b"/>`; y = {in:168, on:102, under:226}[prep]; }
+  const fs = n > 3 ? 34 : 40, gap = n > 3 ? 36 : 46;
+  let em = ''; for(let k = 0; k < n; k++){ const x = cx + (k - (n-1)/2) * gap; em += `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}">${emo}</text>`; }
+  const front = prep === 'in' ? em : '', back = prep === 'in' ? '' : em;
+  return `<svg class="e4scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${n} ${prep} the ${place}"><rect x="0" y="230" width="${W}" height="2" fill="var(--line)"/>${prep === 'in' ? front + shape : shape + back}</svg>`;
+}
+function buildE4Q(item){
+  const b = st(item.id).b, q = {item, retry:false, de:true, e4:true, type:'e4_' + item.fam};
+  if(item.fam === 'prep' || item.fam === 'where'){
+    const c = e4Pick(), plural = (c.obj === 'fish' || c.obj === 'pencil') && Math.random() < .6, n = plural ? rnd(2,3) : 1;
+    const noun = plural ? E4_OBJ[c.obj][1] : c.obj, be = plural ? 'are' : 'is';
+    q.visual = e4Scene(c.place, c.prep, E4_OBJ[c.obj][0], n);
+    if(item.fam === 'prep'){
+      q.prompt = 'Look and choose: in, on or under?'; q.mid = `The ${noun} ${be} ___ the ${c.place}.`;
+      q.opts = ['in','on','under'].map(t => ({t, ok:t === c.prep}));
+      q.sol = `The ${noun} ${be} ${c.prep} the ${c.place}.`;
+    } else {
+      const pr = plural ? "They're" : "It's";
+      q.prompt = `Where ${be} the ${noun}?`; q.mid = '';
+      q.opts = shuffle(['in','on','under'].map(p => ({t:`${pr} ${p} the ${c.place}.`, ok:p === c.prep})));
+      q.sol = `${pr} ${c.prep} the ${c.place}.`;
+    }
+    q.say = q.sol;
+  }
+  else if(item.fam === 'there'){
+    const c = e4Pick(), n = pick([1,1,2,3,4,5]), noun = n === 1 ? c.obj : E4_OBJ[c.obj][1], art = n === 1 ? (/^[aeiou]/.test(c.obj) ? 'an' : 'a') : E4_NUM[n];
+    const ok = n === 1 ? 'There is' : 'There are';
+    q.prompt = 'There is oder There are?'; q.mid = `___ ${art} ${noun} ${c.prep} the ${c.place}.`;
+    if(b < 2) q.visual = e4Scene(c.place, c.prep, E4_OBJ[c.obj][0], n);
+    q.opts = ['There is','There are'].map(t => ({t, ok:t === ok}));
+    q.sol = `${ok} ${art} ${noun} ${c.prep} the ${c.place}. (${n === 1 ? 'eins → There is' : 'mehr als eins → There are'})`; q.say = `${ok} ${art} ${noun} ${c.prep} the ${c.place}.`;
+  }
+  else if(item.fam === 'tf'){
+    const c = e4Pick(), n = (c.obj === 'fish' || c.obj === 'pencil') ? rnd(1,4) : pick([1,1,2,3]);
+    q.visual = e4Scene(c.place, c.prep, E4_OBJ[c.obj][0], n);
+    let sn = n, sp = c.prep, so = c.obj; const truth = Math.random() < .5;
+    if(!truth){ const ch = pick(['n','p','o']);
+      if(ch === 'n') sn = n === 1 ? pick([2,3]) : (n + pick([1,-1])) || 2;
+      else if(ch === 'p') sp = pick(E4_PLACE[c.place].prep.concat(['in','on','under']).filter(p => p !== c.prep));
+      else so = pick(Object.keys(E4_OBJ).filter(o => o !== c.obj));
+    }
+    const isTrue = sn === n && sp === c.prep && so === c.obj;
+    const noun = sn === 1 ? so : E4_OBJ[so][1], art = sn === 1 ? (/^[aeiou]/.test(so) ? 'an' : 'a') : E4_NUM[sn];
+    const st1 = `There ${sn === 1 ? 'is' : 'are'} ${art} ${noun} ${sp} the ${c.place}.`;
+    q.prompt = 'Look and read: True or False?'; q.mid = st1;
+    q.opts = [{t:'True', ok:isTrue}, {t:'False', ok:!isTrue}];
+    const real = `There ${n === 1 ? 'is' : 'are'} ${n === 1 ? (/^[aeiou]/.test(c.obj) ? 'an' : 'a') : E4_NUM[n]} ${n === 1 ? c.obj : E4_OBJ[c.obj][1]} ${c.prep} the ${c.place}.`;
+    q.sol = isTrue ? 'True. ' + st1 : 'False. Richtig ist: ' + real; q.say = real;
+  }
+  else if(item.fam === 'plural'){
+    const [sg, pl] = pick(E4_PLURAL), n = rnd(2,5);
+    const wrong = sg === 'fish' ? ['fishs','fishes'] : [sg, sg.endsWith('e') ? sg + 'n' : sg + 'es'];
+    q.prompt = 'Mehrzahl: Wie heisst es richtig?'; q.mid = `one ${sg} → ${E4_NUM[n]} ___`;
+    q.opts = shuffle([pl, ...wrong.filter(w => w !== pl)].slice(0,3)).map(t => ({t, ok:t === pl}));
+    q.sol = `one ${sg} → ${E4_NUM[n]} ${pl}` + (sg === 'fish' ? ' (fish bleibt gleich!)' : ''); q.say = `one ${sg}, ${E4_NUM[n]} ${pl}`;
+  }
+  return q;
+}
+function renderE4Q(q, opts){
+  let prompt = `<div class="qhint">${esc(q.prompt)}</div>`;
+  if(q.visual) prompt += `<div class="mvis">${q.visual}</div>`;
+  if(q.mid) prompt += `<div class="qtext" style="font-size:clamp(22px,4vw,34px)">${esc(q.mid).replace('___', '<span class="blank">___</span>')}</div>`;
+  return {prompt, body: opts(q.item.fam === 'where' ? 'long' : '')};
+}
 /* ---------------- Deutsch: Verben ---------------- */
 const DE_PRON = ['ich','du','er','wir','ihr','sie'];
 const DE_PRON_SHOW = ['ich','du','er/sie/es','wir','ihr','sie (alle)'];
@@ -664,6 +794,7 @@ function buildDeQ(item, forceType){
 function renderDeQ(q, opts){
   if(q.nmg) return renderNmgQ(q, opts);
   if(q.les) return renderLesQ(q, opts);
+  if(q.e4) return renderE4Q(q, opts);
   if(q.math) return renderMathQ(q, opts);
   if(q.nom && q.type !== 'de_find') return renderNomQ(q, opts);
   const it = q.item; let prompt = '', body = '';
@@ -1611,7 +1742,7 @@ function renderMathQ(q, opts){
 UNITS.push(buildMathUnit());
 UNITS.push(buildExamUnit());
 UNITS.push(buildGeoUnit());
-const isEn = i => !!(i && (i.unit === 'u2' || i.unit === 'u3'));
+const isEn = i => !!(i && (i.unit === 'u2' || i.unit === 'u3' || i.unit === 'u4') && i.kind !== 'e4x');
 const ITEMS = {}; UNITS.forEach(u => u.items.forEach(i => ITEMS[i.id] = i));
 const unitById = id => UNITS.find(u => u.id === id);
 const byGroup = (u, ...g) => unitById(u).items.filter(i => g.includes(i.group)).map(i => i.id);
@@ -1639,6 +1770,16 @@ const GOALS = {
     {lvl:'Profi', t:'Ich kann mein Geburtsdatum richtig sagen.', ids:() => [...byGroup('u3','months'),'u3-my-birthday-is-in-march'], need:4},
   ]
 };
+GOALS.u4 = [
+  {lvl:'Grund', t:'Ich kann über Haustiere sprechen.', ids:() => byGroup('u4','pets'), need:2},
+  {lvl:'Grund', t:'Ich kann Häuser und Zimmer beschreiben und Möbel benennen.', ids:() => byGroup('u4','rooms','furniture'), need:2},
+  {lvl:'Grund', t:'Ich kann sagen, was wo ist (on, under, in).', ids:() => byGroup('u4','where','xprep'), need:3},
+  {lvl:'Grund', t:'Ich kann erzählen, wie es bei mir zuhause aussieht.', ids:() => byGroup('u4','there','xthere','rooms'), need:3},
+  {lvl:'Grund', t:'Ich kenne die Mehrzahl von einigen Wörtern und den Unterschied there is / there are.', ids:() => byGroup('u4','xplural','xthere'), need:3},
+  {lvl:'Grund', t:'Ich kann die Wörter von Unit 4 richtig abschreiben.', ids:() => unitById('u4').items.filter(i => i.kind !== 'e4x').map(i => i.id), need:2},
+  {lvl:'Profi', t:'Ich kann die Wörter von Unit 4 ohne Hilfe richtig schreiben.', ids:() => unitById('u4').items.filter(i => i.kind !== 'e4x').map(i => i.id), need:5},
+  {lvl:'Profi', t:'Ich kann there is / there are ohne Hilfe richtig anwenden.', ids:() => byGroup('u4','xthere','there'), need:5},
+];
 GOALS.d1 = [
   {lvl:'Grund', t:'Ich erkenne Verben in Sätzen.', skills:['find'], need:20},
   {lvl:'Grund', t:'Ich finde die Grundform mit dem Satz «Ich kann …».', skills:['inf'], need:20},
@@ -1702,6 +1843,7 @@ const SKILL_NAMES = {n_find:'Nomen erkennen', n_art:'Begleiter', n_gender:'Gesch
 /* Karten auf der Startseite: eine Karte kann mehrere Units bündeln */
 const DECKS = [
   {id:'en23', subject:'Englisch', label:'Unit 2 + 3', title:'About Me', units:['u2','u3']},
+  {id:'en4', subject:'Englisch', label:'Unit 4', title:'My House', units:['u4']},
   {id:'d1', subject:'Deutsch', label:'Grammatik', title:'Verben', units:['d1']},
   {id:'d2', subject:'Deutsch', label:'Grammatik', title:'Nomen', units:['d2']},
   {id:'l1', subject:'Deutsch', label:'Leseverständnis', title:'Kleiner Delfin', units:['l1']},
@@ -2255,6 +2397,7 @@ function buildQ(item, forceType){
   if(isLes(item)) return buildLesQ(item, forceType);
   if(isNom(item)) return buildNomQ(item, forceType);
   if(isMath(item)) return buildMathQ(item, forceType);
+  if(item.kind === 'e4x') return buildE4Q(item);
   const b = st(item.id).b; let types;
   if(b <= 1) types = item.img ? ['pic','pic','mc_en_de','listen'] : ['mc_en_de','listen'];
   else if(b === 2) types = isSentence(item) ? ['sentence','mc_de_en','listen'] : ['spell','mc_de_en','listen'];
