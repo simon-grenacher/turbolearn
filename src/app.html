@@ -1525,11 +1525,14 @@ function buildMathQ(item, forceType){
       q.sol = `${a} + ${c} = 1000` + (steps.length > 1 ? ` (${steps.join(', ')})` : ''); break;
     }
     case 'reihe': {
-      const step = pick([1,2,6,7,10,11,13,15,17,20]), s0 = rnd(200, 1000 - 5*step - 1), seq = [0,1,2,3,4].map(k => s0 + k*step);
-      const hole = b < 2 ? 3 : pick([3,4,4,1,2]); n = seq[hole];
+      const step = pick([2,6,7,10,11,12,13,15,17,20,20,25]), hole = b < 2 ? 3 : pick([3,4,4,1,2]); let s0;
+      if(Math.random() < .65){ const H = rnd(2,9)*100, t = H + rnd(0, step-1); s0 = t - hole*step; if(s0 < 100 || s0 + 4*step > 1000) s0 = rnd(200, 1000 - 5*step - 1); }
+      else s0 = rnd(200, 1000 - 5*step - 1);
+      const seq = [0,1,2,3,4].map(k => s0 + k*step); n = seq[hole];
+      const crossH = hole > 0 && Math.floor(seq[hole-1]/100) !== Math.floor(n/100);
       q.prompt = 'Setze die Zahlenreihe fort'; q.mid = seq.map((x,k) => k === hole ? '___' : k > hole && hole >= 3 ? null : x).filter(x => x !== null).join(', ');
-      typed(n); if(!q.keyboard) q.opts = numOpts(n, [n+1, n-1, n+step, n-step, n+10, n-10].filter(x => x !== n && x > 0 && x <= 1000));
-      q.sol = `Immer +${step}: ${seq.join(', ')}`; break;
+      typed(n); if(!q.keyboard) q.opts = numOpts(n, [crossH ? n-100 : n+1, n+step, n-step, n+10, n-10, n-1].filter(x => x !== n && x > 0 && x <= 1000));
+      q.sol = `Immer +${step}: ${seq.join(', ')}` + (crossH ? ` – Achtung Hunderter: ${seq[hole-1]} + ${step} = ${n}, der Hunderter wird um 1 grösser!` : ''); break;
     }
     case 'erg_1000': { const a = pick([rnd(1,9)*100, rnd(1,19)*50, rnd(90,99)*10, rnd(990,999)]); q.prompt = 'Ergänze auf 1000'; q.mid = `${a} + ___ = 1000`; typed(1000-a); q.sol = `${a} + ${1000-a} = 1000`; break; }
     case 'mauer': { const top = pick([100,500,1000,1000]), unit = top/10; const bb = rnd(1,4)*unit, rest = top-2*bb, a = rnd(1, rest/unit-1)*unit, c = rest-a; const cells = {t:top, l:a+bb, r:bb+c, a, b:bb, c}; const hide = pick(['l','r','a','c','t']); n = cells[hide]; q.prompt = 'Ergänze die Zahlenmauer'; q.visual = mauerHtml(cells, hide); typed(n); q.sol = `Es fehlt ${n}. Jeder Stein ist die Summe der zwei Steine darunter.`; break; }
