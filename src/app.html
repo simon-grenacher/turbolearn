@@ -881,6 +881,34 @@ const NMG_TF = [
   ['Jede Finne sieht ein bisschen anders aus.', true, 'Wie ein Fingerabdruck beim Menschen.', 'koerper'],
   ['Wenn Öl ins Meer gelangt, gehen viele Meeresbewohner zugrunde.', true, 'Zum Beispiel nach einem Schiffsunglück.', 'schutz'],
   ['In manchen Ländern machen Fischer Jagd auf Delfine.', true, 'Auch das ist eine Gefahr für Delfine.', 'schutz'],
+  ['Delfine jagen ihre Beute meistens allein.', false, 'Sie jagen meistens in der Gruppe.', 'jagd'],
+  ['Bei der Jagd umkreisen die Delfine die Fischschwärme.', true, 'So können die Fische nicht flüchten.', 'jagd'],
+  ['Wenn der Fischschwarm dicht an dicht schwimmt, ist es Zeit zuzuschlagen.', true, 'Dann schwimmt ein Delfin in die Mitte.', 'jagd'],
+  ['Während ein Delfin frisst, verhindern die anderen, dass die Fische flüchten.', true, 'Danach kommt der nächste Delfin an die Reihe.', 'jagd'],
+  ['Man vermutet, dass Delfine Fische mit Quietschlauten und Pfiffen betäuben.', true, 'Das machen sie in der Gruppe.', 'jagd'],
+  ['Delfine können sprechen wie wir Menschen.', false, 'Sie verständigen sich mit Lauten und Tönen.', 'sprache'],
+  ['Delfine kreischen, schnattern, quieken und pfeifen.', true, 'So verständigen sie sich untereinander.', 'sprache'],
+  ['Jeder Delfin hat seinen eigenen typischen Pfiff.', true, 'Daran kann man ihn erkennen.', 'sprache'],
+  ['Delfine haben Ohren wie wir Menschen.', false, 'Sie haben winzige Löcher hinter den Augen.', 'sprache'],
+  ['Alle Delfine hören gut.', true, 'Der Ton dringt durch die winzigen Löcher zum Innenohr.', 'sprache'],
+  ['Sonarlaute sind für uns Menschen unhörbar.', true, 'Delfine stossen sie mit der Melone aus.', 'sprache'],
+  ['Mit dem Echo der Sonarlaute machen sich Delfine ein Bild ihrer Umgebung.', true, 'Die Töne werden von Hindernissen zurückgeworfen.', 'sprache'],
+  ['Auch die Art und Reihenfolge ihrer Sprünge ist eine Mitteilung an andere Delfine.', true, 'Delfine springen und drehen sich gerne.', 'sprache'],
+  ['Delfine bekommen meistens Zwillinge.', false, 'Meistens bekommen sie nur ein einziges Junges pro Wurf.', 'geburt'],
+  ['Andere Weibchen helfen der Delfinmutter bei der Geburt.', true, 'Die ganze Delfinschule hilft mit.', 'geburt'],
+  ['Ein Delfinbaby kann vom ersten Moment an schwimmen.', true, 'Es schwimmt immer ganz nahe bei der Mutter.', 'geburt'],
+  ['Delfine haben bei der Geburt geschlossene Augen.', false, 'Bei der Geburt haben Delfine offene Augen.', 'geburt'],
+  ['Die Tragzeit der Delfine dauert etwa drei Monate.', false, 'Sie dauert 10 bis 12 Monate, je nach Delfinart.', 'geburt'],
+  ['Die Mutter stupst das Junge an die Wasseroberfläche, damit es Luft holen kann.', true, 'Sie macht das mit der Schnauze.', 'geburt'],
+  ['Mit sechs bis zwölf Jahren kann ein Delfin selbst Junge bekommen.', true, 'In Freiheit werden Delfine etwa 20 bis 40 Jahre alt.', 'geburt'],
+  ['Das Männchen lockt das Weibchen mit besonderen Sprüngen an.', true, 'Gefällt es dem Weibchen, springt es mit dem Männchen durch die Luft.', 'geburt'],
+  ['Haie sind die grösste Gefahr für die Delfine.', false, 'Gefährlicher sind wir Menschen, zum Beispiel mit grossen Fischernetzen.', 'schutz'],
+  ['Gifte im Wasser sammeln sich in Fischen an.', true, 'Delfine fressen diese Fische und werden vergiftet.', 'schutz'],
+  ['Umweltverschmutzung macht den Delfinen nichts aus.', false, 'Müll und Gifte im Meer gefährden die Delfine.', 'schutz'],
+  ['Radargeräte können die Echoortung der Delfine stören.', true, 'Dann gerät ihre Echoortung durcheinander.', 'schutz'],
+  ['Delfine haben sehr viele natürliche Feinde.', false, 'Nur wenige: grössere Walarten oder Haiarten.', 'schutz'],
+  ['Oft stranden Delfine, weil sie sich durch Lärm im Wasser verirren.', true, 'Lärm verwirrt die Delfine.', 'schutz'],
+  ['Die Menschen brauchen die Fischernetze, um Delfine zu fangen.', false, 'Die Netze sind für kleine Fische gedacht. Delfine geraten aber hinein.', 'schutz'],
 ];
 const NMG_MC = [
   ['Zu welcher Tiergruppe gehören Delfine?', 'Säugetiere', ['Fische','Reptilien','Amphibien'], 'leben'],
@@ -916,7 +944,40 @@ const NMG_MC = [
   ['Was passiert, wenn Delfine Plastiktüten verschlucken?', 'Sie können krank werden oder sterben.', ['Sie werden schneller.','Sie können besser sehen.','Gar nichts.'], 'schutz'],
   ['Wie bewegt ein Fisch seine Schwanzflosse?', 'hin und her', ['auf und ab','im Kreis','gar nicht'], 'leben'],
   ['Wie viele Junge bekommen Fische einmal oder mehrmals im Jahr?', 'Hunderte, in Eiern', ['genau eines','keine','zwei, im Bauch'], 'leben'],
+  ['Was machen die Delfine bei der Jagd zuerst?', 'Sie umkreisen den Fischschwarm.', ['Sie schlafen ein.','Sie tauchen zum Meeresboden.','Sie schwimmen davon.'], 'jagd'],
+  ['Wann ist es bei der Jagd Zeit zuzuschlagen?', 'wenn der Fischschwarm dicht an dicht schwimmt', ['wenn es dunkel wird','wenn ein Schiff kommt','wenn die Fische schlafen'], 'jagd'],
+  ['Was macht ein Delfin, wenn der Schwarm dicht ist?', 'Er schwimmt in die Mitte und fängt sich Beute.', ['Er springt aus dem Wasser.','Er ruft die Fischer.','Er schwimmt allein weg.'], 'jagd'],
+  ['Wie betäuben Delfine die Fische vermutlich?', 'mit Quietschlauten und Pfiffen', ['mit Gift','mit Stromschlägen','mit Tinte'], 'jagd'],
+  ['Wie drängen die Delfine die kleinen Fische zusammen?', 'immer enger', ['gar nicht','immer weiter auseinander','nur einmal am Tag'], 'jagd'],
+  ['Welche Laute machen Delfine?', 'kreischen, schnattern, quieken und pfeifen', ['bellen, miauen und wiehern','brummen und muhen','gar keine'], 'sprache'],
+  ['Woran kann man einen Delfin erkennen?', 'an seinem eigenen typischen Pfiff', ['an seiner Farbe','an seinem Namen','an seinen Zähnen'], 'sprache'],
+  ['Wo haben Delfine ihre Ohren?', 'winzige Löcher hinter den Augen', ['grosse Ohren oben am Kopf','an der Finne','am Bauch'], 'sprache'],
+  ['Womit stossen Delfine die Sonarlaute aus?', 'mit der Melone im Kopf', ['mit der Fluke','mit den Flippern','mit der Finne'], 'sprache'],
+  ['Was passiert mit den Sonarlauten bei einem Hindernis?', 'Sie werden zurückgeworfen.', ['Sie werden lauter.','Sie verschwinden einfach.','Sie werden zu Musik.'], 'sprache'],
+  ['Womit teilen Delfine anderen Delfinen auch etwas mit?', 'mit der Art und Reihenfolge ihrer Sprünge', ['mit Farben','mit Zeichnungen im Sand','mit Steinen'], 'sprache'],
+  ['Delfine bekommen meistens nur ein … Junges pro Wurf.', 'einziges', ['zweites','kleines Paar','Dutzend'], 'geburt'],
+  ['Das Delfinkalb wird mit dem … voraus geboren.', 'Schwanz', ['Kopf','Bauch','Schnabel'], 'geburt'],
+  ['Die Mutter stupst das Junge an die Wasseroberfläche, damit es … holen kann.', 'Luft', ['Futter','Sand','Wasser'], 'geburt'],
+  ['In den ersten Monaten trinkt das Delfinbaby ihre …', 'Milch', ['Meerwasser','Limonade','Tinte'], 'geburt'],
+  ['Nach einigen Monaten beginnt das Kalb, selbst … zu fangen.', 'Fische', ['Vögel','Muscheln','Pflanzen'], 'geburt'],
+  ['Von der Mutter lernen die jungen Delfine alle … Dinge.', 'wichtigen', ['lustigen','gefährlichen','langweiligen'], 'geburt'],
+  ['Die Delfinschule schützt das Kleine und hilft der Mutter bei der …', 'Erziehung', ['Jagd auf Haie','Geburt von Eiern','Wanderung an Land'], 'geburt'],
+  ['Wie alt werden Delfine in Freiheit etwa?', '20 bis 40 Jahre', ['2 bis 4 Jahre','100 bis 200 Jahre','genau 10 Jahre'], 'geburt'],
+  ['Wie lange dauert die Tragzeit der Delfine?', '10 bis 12 Monate', ['2 Wochen','3 Monate','2 Jahre'], 'geburt'],
+  ['Wie lockt das Delfinmännchen das Weibchen an?', 'durch besondere Sprünge', ['mit einem Geschenk','mit einem Lied','mit Farben'], 'geburt'],
+  ['Was haben Delfine während der Paarung viel?', 'Haut- und Körperkontakt', ['Hunger','Streit','Schlaf'], 'geburt'],
+  ['Wer sind die natürlichen Feinde der Delfine?', 'grössere Walarten oder Haiarten', ['Möwen','Quallen','Krebse'], 'schutz'],
+  ['Wer ist für die Delfine gefährlicher als Haie?', 'wir Menschen', ['Pinguine','Robben','Seesterne'], 'schutz'],
+  ['Welche Dinge bedrohen den Delfin am meisten?', 'Lärm, Müll und Fischernetze', ['Sonne, Wind und Regen','Wellen, Sand und Felsen','Muscheln, Algen und Korallen'], 'schutz'],
+  ['Warum stranden Delfine oft am Strand?', 'Sie verirren sich durch den Lärm im Wasser.', ['Sie wollen sich sonnen.','Sie suchen Futter an Land.','Sie sind müde vom Schwimmen.'], 'schutz'],
+  ['Woran ersticken Delfine im Meer?', 'am Müll, in dem sie sich verfangen', ['an zu viel Luft','an Pflanzen','an Sonnenlicht'], 'schutz'],
+  ['Was verwirrt die Echoortung der Delfine?', 'Radaranlagen von Schiffen', ['Sonnenlicht','Regen','Fische'], 'schutz'],
+  ['Wie heisst der kräftige Teil vor der Fluke?', 'Schwanzmuskeln', ['Melone','Finne','Flipper'], 'koerper'],
+  ['Wie viele Flipper hat ein Delfin?', 'zwei, einen linken und einen rechten', ['einen','vier','keinen'], 'koerper'],
+  ['Wie heisst die Rückenflosse noch?', 'Finne', ['Fluke','Flipper','Melone'], 'koerper'],
 ];
+const NMG_PREY = ['einen Fisch','eine Qualle','einen Krebs','eine Garnele','eine Robbe','einen Pinguin','einen Tintenfisch','einen Seevogel','einen Hai','einen Aal'];
+const NMG_NOPREY = ['eine Kuh','ein Huhn','einen Schmetterling','einen Hirsch','eine Maus','einen Apfel','Seetang','einen Igel','eine Biene','Gras'];
 const NMG_PARTS = [
   {name:'Schnabel', x:368, y:122, hint:'vorne am Kopf'},
   {name:'Blasloch', x:284, y:44, hint:'zum Atmen'},
@@ -940,6 +1001,7 @@ function buildNmgUnit(){
     .forEach((d,k) => items.push({id:'n1-df-'+k, unit:'n1', kind:'mc', q:'Delfin oder Fisch? Wer ' + d[0] + '?', a:d[1], wrong:[d[1] === 'Delfin' ? 'Fisch' : 'Delfin'], group:'leben'}));
   [['der Delfin','Wasser'],['die Muschel','Wasser'],['die Qualle','Wasser'],['das Seepferdchen','Wasser'],['der Fisch','Wasser'],['der Vogel','Land'],['die Biene','Land'],['die Maus','Land'],['der Fuchs','Land'],['das Pony','Land']]
     .forEach((d,k) => items.push({id:'n1-wl-'+k, unit:'n1', kind:'mc', q:'Wo lebt ' + d[0] + '?', a: d[1] === 'Wasser' ? 'im Wasser' : 'an Land', wrong:[d[1] === 'Wasser' ? 'an Land' : 'im Wasser'], group:'lebensraum'}));
+  NMG_PREY.forEach((p,k) => items.push({id:'n1-prey-'+k, unit:'n1', kind:'mc', q:'Was kann auf dem Speiseplan der Delfine stehen?', a:p, wrong:[0,1,2].map(j => NMG_NOPREY[(k*3+j) % NMG_NOPREY.length]), group:'nahrung'}));
   NMG_PARTS.forEach((p,k) => items.push({id:'n1-p-'+k, unit:'n1', kind:'part', idx:k, group:'koerper', mem:[p.name, p.hint]}));
   return {id:'n1', subject:'NMG', name:'Tiere', title:'Delfinarten', items};
 }
@@ -1801,6 +1863,9 @@ GOALS.n1 = [
   {lvl:'Grund', t:'Ich weiss, wo Delfine leben (Meer, Fluss, Süss- und Salzwasser).', ids:() => byGroup('n1','lebensraum'), need:2},
   {lvl:'Grund', t:'Ich weiss, was Delfine fressen und wozu sie ihre Zähne brauchen.', ids:() => byGroup('n1','nahrung'), need:2},
   {lvl:'Profi', t:'Ich weiss, was Delfine gefährdet (Netze, Lärm, Plastik, Öl).', ids:() => byGroup('n1','schutz'), need:3},
+  {lvl:'Grund', t:'Ich kann erklären, wie Delfine gemeinsam jagen.', ids:() => byGroup('n1','jagd'), need:2},
+  {lvl:'Grund', t:'Ich weiss, wie Delfine hören und sich verständigen (Pfiffe, Sonar, Melone).', ids:() => byGroup('n1','sprache'), need:2},
+  {lvl:'Grund', t:'Ich weiss, wie ein Delfin geboren wird und aufwächst.', ids:() => byGroup('n1','geburt'), need:2},
 ];
 GOALS.d2 = [
   {lvl:'Grund', t:'Ich erkenne Nomen und schreibe sie gross.', skills:['n_find'], need:25},
@@ -1850,7 +1915,7 @@ const DECKS = [
   {id:'d1', subject:'Deutsch', label:'Grammatik', title:'Verben', units:['d1']},
   {id:'d2', subject:'Deutsch', label:'Grammatik', title:'Nomen', units:['d2']},
   {id:'l1', subject:'Deutsch', label:'Leseverständnis', title:'Kleiner Delfin', units:['l1']},
-  {id:'n1', subject:'NMG', label:'Tiere', title:'Delfinarten', units:['n1']},
+  {id:'n1', subject:'NMG', get label(){ const t = new Date(); t.setHours(0,0,0,0); const d = Math.round((new Date(2026,11,11) - t) / 864e5); return d > 1 ? 'Prüfung 11. Dez. · noch ' + d + ' Tage' : d === 1 ? 'Prüfung 11. Dez. · morgen!' : d === 0 ? 'Prüfung · heute!' : 'Tiere'; }, title:'Delfine', units:['n1']},
   {id:'m1', subject:'Mathematik', label:'Zahlenraum', title:'Zahlen bis 1000', units:['m1']},
   {id:'m2', subject:'Mathematik', label:'Geometrie', title:'Raum & Lage', units:['m2']},
   {id:'mx', subject:'Mathematik', get label(){ const d = examDays(); return d > 1 ? '1. Dez. · noch ' + d + ' Tage' : d === 1 ? '1. Dez. · morgen!' : d === 0 ? '1. Dez. · heute!' : 'Prüfung vom 1. Dez.'; }, title:'Lernkontrolle', units:['mx'], exam:true},
