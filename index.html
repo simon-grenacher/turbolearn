@@ -183,6 +183,24 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.0
 .qmsg p{margin:0;font-size:18px}
 @media (max-width:620px){ .qboard{grid-template-columns:1fr} .paints{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .mvis{width:100%;display:flex;justify-content:center}
+.clk{max-width:100%}.clkrow{display:flex;align-items:center;gap:12px}.clkrow .arr{font-size:34px;color:var(--orange)}
+.digi{display:inline-block;margin-left:14px;align-self:center;font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#0a0a0a;color:#ff8a1f;border:2px solid #333;border-radius:12px;padding:10px 16px}
+.mvis table.mgrid{width:auto;border-collapse:collapse;background:#fff;color:#111;border-radius:12px;overflow:hidden;font:600 15px var(--body)}
+.mgrid caption{color:var(--fg);font-weight:700;padding:4px}.mvis .mgrid td,.mvis .mgrid th{width:38px;height:32px;padding:0;text-align:center;border:1px solid #dde}
+.mvis .mgrid th{background:#e8eefc;font-size:12px}.mvis .mgrid td.we{color:#c33}.mvis .mgrid td.mk{background:#ff8a1f;color:#fff;border-radius:50%}
+.money{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:620px}
+.bnote{display:inline-flex;align-items:center;justify-content:center;width:96px;height:52px;border-radius:8px;font:800 24px var(--body);color:#111;border:2px solid rgba(0,0,0,.25)}
+.bnote.n10{background:#f4d03f}.bnote.n20{background:#e74c3c;color:#fff}.bnote.n50{background:#27ae60;color:#fff}.bnote.n100{background:#2e86de;color:#fff}.bnote.n200{background:#a0522d;color:#fff}.bnote.n1000{background:#8e44ad;color:#fff}
+.coin{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font:800 14px var(--body);color:#222;background:radial-gradient(circle at 35% 30%,#fff,#c9ccd2 60%,#9aa0a8);border:2px solid #888;width:48px;height:48px}
+.coin.c5,.coin.c10,.coin.c20{background:radial-gradient(circle at 35% 30%,#fff6c8,#e0b84a 60%,#b08a2a);width:40px;height:40px;font-size:13px}
+.coin.c50{width:38px;height:38px;font-size:12px}.coin.c200{width:52px;height:52px}.coin.c500{width:58px;height:58px}
+.cup,.bars{max-width:100%}.cup{width:240px}.bars{width:640px}.btitle{text-align:center;font-weight:700;margin-top:4px}
+.mvis:has(.btitle){flex-direction:column;align-items:center}
+.ltext{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;max-width:760px;font-size:16px;line-height:1.5;text-align:left}
+.ltext p{margin:6px 0 0}
+.mvis table.sudo{width:auto;border-collapse:collapse;background:#fff;color:#111;font:800 26px var(--body)}
+.mvis .sudo td{width:56px;height:56px;padding:0;text-align:center;border:1px solid #999}.sudo td.q{background:#ff8a1f;color:#fff}
+.mvis .sudo tr:nth-child(2) td{border-bottom:3px solid #111}.mvis .sudo td:nth-child(2){border-right:3px solid #111}
 .hze{height:110px;max-width:100%}
 .kbd{display:flex;flex-direction:column;gap:8px;width:100%;max-width:820px;margin:0 auto}
 .kr{display:flex;gap:6px;justify-content:center}
@@ -1580,9 +1598,311 @@ function buildExamUnit(){
   return {id:'mx', subject:'Mathematik', name:'Lernkontrolle', title:'Prüfung 1. Dezember', items};
 }
 function examDays(){ const t = new Date(); t.setHours(0,0,0,0); return Math.round((EXAM_DATE - t) / 864e5); }
-const isMath = i => i && (i.unit === 'm1' || i.unit === 'm2' || i.unit === 'mx');
+/* ---------------- Mathematik: Grössen und Daten (Arbeitsheft 3) ---------------- */
+const GD = {
+  g1: {name:'Uhrzeit & Kalender', fams:[['g_uhr_lesen','Uhrzeit ablesen'],['g_uhr_sprache','Uhrzeit in Alltagssprache'],['g_uhr_rev','Alltagssprache zur Digitaluhr'],['g_spaeter','Minuten später/früher'],['g_vergangen','Wie viel Zeit ist vergangen?'],['g_min_s','Minuten und Sekunden umrechnen'],['g_zeit_erg','Zeit ergänzen'],['g_zeit_schaetzen','Zeitdauern schätzen'],['g_kalender','Kalender 2026']]},
+  g2: {name:'Längen, Gewichte, Liter', fams:[['g_laenge_um','Längen umrechnen'],['g_laenge_erg','Längen ergänzen'],['g_gewicht_erg','Gewichte ergänzen'],['g_gewicht_schaetzen','Gewichte schätzen'],['g_hohl_erg','Hohlmasse ergänzen'],['g_hohl_ablesen','Messbecher ablesen'],['g_hohl_schaetzen','Hohlmasse schätzen'],['g_einheit','Passende Masseinheit']]},
+  g3: {name:'Geld', fams:[['g_geld_zaehlen','Geld zählen'],['g_geld_legen','Betrag legen'],['g_geld_um','Franken und Rappen umrechnen'],['g_geld_erg','Geldbeträge ergänzen'],['g_rueckgeld','Rückgeld']]},
+  g4: {name:'Sachaufgaben & Diagramme', fams:[['g_rechnung','Passende Rechnung finden'],['g_haus_text','Textaufgaben: Häuser'],['g_diagramm','Balkendiagramm lesen'],['g_lesetext','Sachtext: stimmt das?'],['g_rechenkette','Würfel-Rechenketten'],['g_sudoku','Mini-Sudoku']]},
+};
+const isGd = i => i && /^g[1-4]$/.test(i.unit);
+function buildGdUnit(id){ return {id, subject:'Mathematik', name:'Grössen', title:GD[id].name, items:GD[id].fams.map(f => ({id:id+'-'+f[0].slice(2), unit:id, kind:'mq', fam:f[0], group:f[0], q:f[1]}))}; }
+const p2 = n => String(n).padStart(2, '0');
+const fmtT = t => { t = ((t % 1440) + 1440) % 1440; return p2(Math.floor(t/60)) + ':' + p2(t % 60); };
+const durStr = d => d < 60 ? d + ' min' : Math.floor(d/60) + ' h' + (d % 60 ? ' ' + (d % 60) + ' min' : '');
+const H_WORD = h => String(((h % 12) + 12) % 12 || 12);
+function timeWord(t){
+  const h = Math.floor(t/60) % 24, m = t % 60, n = H_WORD(h + 1), c = H_WORD(h);
+  return {0:c+' Uhr',5:'fünf nach '+c,10:'zehn nach '+c,15:'Viertel nach '+c,20:'zwanzig nach '+c,25:'fünf vor halb '+n,30:'halb '+n,35:'fünf nach halb '+n,40:'zwanzig vor '+n,45:'Viertel vor '+n,50:'zehn vor '+n,55:'fünf vor '+n}[m];
+}
+const dayPart = t => { const h = Math.floor(t/60); return h < 5 ? 'in der Nacht' : h < 12 ? 'am Morgen' : h < 14 ? 'am Mittag' : h < 18 ? 'am Nachmittag' : h < 22 ? 'am Abend' : 'in der Nacht'; };
+function clockSvg(t, size){
+  size = size || 150; const h = (t/60) % 12, m = t % 60; let tk = '';
+  for(let i=0;i<60;i++){ const a = i*6*Math.PI/180, r1 = i % 5 ? 64 : 58; tk += `<line x1="${75+Math.sin(a)*r1}" y1="${75-Math.cos(a)*r1}" x2="${75+Math.sin(a)*69}" y2="${75-Math.cos(a)*69}" stroke="#333" stroke-width="${i % 5 ? 1 : 2.4}"/>`; }
+  const ha = h*30*Math.PI/180, ma = m*6*Math.PI/180;
+  return `<svg class="clk" width="${size}" height="${size}" viewBox="0 0 150 150" role="img" aria-label="Uhr"><circle cx="75" cy="75" r="72" fill="#fff" stroke="#222" stroke-width="3"/>${tk}<line x1="75" y1="75" x2="${75+Math.sin(ha)*36}" y2="${75-Math.cos(ha)*36}" stroke="#111" stroke-width="7" stroke-linecap="round"/><line x1="75" y1="75" x2="${75+Math.sin(ma)*56}" y2="${75-Math.cos(ma)*56}" stroke="#111" stroke-width="4.5" stroke-linecap="round"/><circle cx="75" cy="75" r="5" fill="#111"/></svg>`;
+}
+const digi = t => `<span class="digi">${fmtT(t)}</span>`;
+const strOpts = (right, cands, n) => optsFrom(right, [...new Set(cands)].filter(c => c !== right), n || 4);
+/* Kalender 2026 */
+const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WDAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const ORD = ['erste','zweite','dritte','vierte','fünfte','sechste','siebte','achte','neunte','zehnte','elfte','zwölfte'];
+const dim = m => new Date(2026, m+1, 0).getDate();
+function isoWeek(m, d){ const t = new Date(Date.UTC(2026, m, d)), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function monthGrid(m, mark){
+  let rows = '', d = 1; const first = (new Date(2026, m, 1).getDay() + 6) % 7, n = dim(m);
+  while(d <= n){ let r = ''; const kw = isoWeek(m, d); for(let c=0;c<7;c++){ const show = (rows === '' && c < first) ? 0 : d <= n ? d++ : 0; r += `<td class="${show && show === mark ? 'mk' : ''}${c >= 5 ? ' we' : ''}">${show || ''}</td>`; } rows += `<tr><th>${kw}</th>${r}</tr>`; }
+  return `<table class="mgrid"><caption>${MONATE[m]} 2026</caption><tr><th>KW</th><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th><th>Fr</th><th>Sa</th><th>So</th></tr>${rows}</table>`;
+}
+/* Geld */
+const DENOM = [100000,20000,10000,5000,2000,1000,500,200,100,50,20,10,5];
+function fmtM(rp){ const f = Math.floor(rp/100), r = rp % 100; return f && r ? `${f} Fr. ${r} Rp.` : f ? `${f} Fr.` : `${r} Rp.`; }
+const denomName = d => d >= 100 ? (d/100) + ' Fr.' : d === 50 ? '½ Fr.' : d + ' Rp.';
+function moneyHtml(list){
+  return `<div class="money">${list.slice().sort((a,b) => b-a).map(d => d >= 1000 ? `<span class="bnote n${d/100}">${d/100}</span>` : `<span class="coin c${d}">${d >= 100 ? (d/100)+' Fr.' : d === 50 ? '½ Fr.' : d}</span>`).join('')}</div>`;
+}
+function greedy(rp){ const out = []; for(const d of DENOM){ while(rp >= d){ out.push(d); rp -= d; } } return out; }
+/* Messbecher */
+function cupSvg(ml, quarter){
+  const top = 30, bot = 340, y = v => bot - (v/1000)*(bot-top); let sc = '';
+  for(let v=0; v<=1000; v+= quarter ? 50 : 50){ const major = quarter ? v % 250 === 0 : v % 100 === 0; sc += `<line x1="62" y1="${y(v)}" x2="${major ? 84 : 74}" y2="${y(v)}" stroke="#333" stroke-width="${major ? 2 : 1}"/>`; }
+  const labs = quarter ? [[1000,'1 l'],[750,'¾ l'],[500,'½ l'],[250,'¼ l']] : [1000,900,800,700,600,500,400,300,200,100].map(v => [v, v + ' ml']);
+  const lt = labs.map(([v,l]) => `<text x="90" y="${y(v)+5}" text-anchor="start" font-size="17" font-weight="700" font-family="Lexend,sans-serif" fill="#222">${l}</text>`).join('');
+  return `<svg class="cup" viewBox="0 0 250 362" role="img" aria-label="Messbecher"><path d="M40 ${top-12} L190 ${top-12} L184 ${bot} Q184 ${bot+12} 172 ${bot+12} L58 ${bot+12} Q46 ${bot+12} 46 ${bot} Z" fill="#fff" stroke="#222" stroke-width="3"/><path d="M46 ${y(ml)} L184 ${y(ml)} L184 ${bot} Q184 ${bot+12} 172 ${bot+12} L58 ${bot+12} Q46 ${bot+12} 46 ${bot} Z" fill="rgba(91,149,255,.45)"/><path d="M190 ${top+30} q48 14 36 100 q-6 40 -44 46" fill="none" stroke="#222" stroke-width="3"/><line x1="62" y1="${top}" x2="62" y2="${bot}" stroke="#333" stroke-width="1.5"/>${sc}${lt}</svg>`;
+}
+/* Balkendiagramm */
+function barSvg(title, rows, max, unit){
+  const W = 520, L = 150, R = 20, bh = 22, gap = 14, H = rows.length*(bh+gap) + 60, sx = v => L + v/max*(W-L-R);
+  let g = '', step = max / 10;
+  for(let v=0; v<=max; v+=step){ g += `<line x1="${sx(v)}" y1="20" x2="${sx(v)}" y2="${H-38}" stroke="#ccd" stroke-width="1"/><line x1="${sx(v)}" y1="${H-38}" x2="${sx(v)}" y2="${H-30}" stroke="#223" stroke-width="2"/>`; }
+  [step, max/2, max].forEach(v => g += `<text x="${sx(v)}" y="${H-12}" text-anchor="middle" font-size="13" font-family="Lexend,sans-serif" fill="#223">${v} ${unit}</text>`);
+  rows.forEach((r,i) => { const yy = 24 + i*(bh+gap); g += `<text x="${L-8}" y="${yy+16}" text-anchor="end" font-size="14" font-family="Lexend,sans-serif" fill="#223">${r[0]}</text><rect x="${L}" y="${yy}" width="${sx(r[1])-L}" height="${bh}" fill="#f0a830"/>`; });
+  return `<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><rect width="${W}" height="${H}" fill="#f4f7ff"/><line x1="${L}" y1="16" x2="${L}" y2="${H-30}" stroke="#223" stroke-width="2"/><line x1="${L}" y1="${H-34}" x2="${W-R}" y2="${H-34}" stroke="#223" stroke-width="2"/>${g}</svg><div class="btitle">${title}</div>`;
+}
+/* Lesetexte */
+const GD_TEXTS = {
+  fuchs: {title:'Nachwuchs des Fuchses', text:'Im Februar sucht der Rüde eine Fähe, um eine Fuchsfamilie zu gründen. Nach ca. 50 Tagen Tragzeit bringt die Fähe 3 bis 6 Junge zur Welt. Die Welpen wiegen bei der Geburt etwa 100 g. Innerhalb von 10 Tagen werden sie dann dreimal so schwer. Die Fähe säugt ihre Jungen 9 Wochen lang. Während 3 Wochen trinken die Kleinen nur Milch, dann bekommen sie zusätzlich vorgekautes Fleisch. 2 Wochen nach der Geburt öffnen die Welpen ihre Augen. Nochmals 2 Wochen später dürfen sie zum ersten Mal aus dem Bau. Mit 4 Monaten sind die kleinen Füchse selbstständig. Die jungen Männchen verlassen die Familie, wenn sie 6 Monate alt sind. Die jungen Weibchen bleiben oft noch etwas länger bei der Mutter. Mit 10 Monaten sind Füchse alt genug, um eine eigene Familie zu gründen.',
+    st:[['Frisch geborene Welpen wiegen ungefähr 100 g.',0],['Die Welpen sind nach der Geburt ungefähr 20 cm lang.',2],['Mit 4 Monaten öffnen die Welpen ihre Augen.',1],['Die Weibchen bleiben oft mehr als 6 Monate bei der Mutter.',0],['Ausgewachsene Füchse sind dreimal so schwer wie nach der Geburt.',1],['Die Tragzeit dauert etwa 7 Wochen.',0],['Wenn die Jungen am 15. März zur Welt kommen, öffnen sie am 15. Mai die Augen.',1],['Mit 5 Monaten bleiben die jungen Männchen oft mehrere Tage vom Bau weg.',2],['Wenn die Füchse ein Jahr alt sind, können sie bereits eigene Junge haben.',0],['100 Tage alte Junge trinken Muttermilch.',1],['Die Fähe bringt 3 bis 6 Junge zur Welt.',0],['Füchse fressen am liebsten Mäuse.',2],['Nach 4 Wochen dürfen die Welpen zum ersten Mal aus dem Bau.',0],['Die Welpen trinken 9 Monate lang Milch.',1]]},
+  apfel: {title:'Der Apfelbaum', text:'Einzelnstehende Apfelbäume auf Wiesen und Feldern sind typisch für das Landschaftsbild in der Schweiz. Sie werden ungefähr 6 m hoch, und man nennt sie deshalb auch Hochstämmer. Wenn man mit Äpfeln Geld verdienen möchte, reichen einzelne Bäume nicht aus, man braucht eine ganze Apfelplantage. Damit man die reifen Früchte einfach pflücken kann, werden auf Plantagen niederstämmige Bäume gepflanzt. Die Niederstämmer werden höchstens halb so hoch wie Hochstämmer und in einem Abstand von etwa 3 m gepflanzt. Niederstämmige Apfelbäume tragen schon mit 3 Jahren erste Äpfel. Bei hochstämmigen Bäumen muss man dreimal so lange warten, bis man Äpfel ernten kann. Dafür werden sie 6 bis 10 Mal älter als Niederstämmer, die nur ungefähr 20 Jahre alt werden.',
+    st:[['Hochstämmige Apfelbäume leben länger als niederstämmige.',0],['Niederstämmer werden ungefähr 1 m hoch.',2],['Von niederstämmigen Apfelbäumen kann man etwa 17 Jahre lang Äpfel ernten.',0],['Die Wurzeln von Niederstämmern sind länger als die von Hochstämmern.',2],['Es dauert 6 Jahre, bis man von einem Hochstämmer Äpfel ernten kann.',1],['Auf Plantagen pflanzt man niederstämmige Bäume.',0],['Niederstämmer pflanzt man in einem Abstand von etwa 3 m.',0],['Hochstämmer werden ungefähr 6 m hoch.',0],['Niederstämmer werden höchstens 3 m hoch.',0],['Äpfel von Hochstämmern sind süsser.',2],['Niederstämmer werden ungefähr 200 Jahre alt.',1]]},
+};
+const GD_TIME_MC = [
+  ['Was dauert ungefähr 10 Sekunden?','die Hände abtrocknen',['eine Nacht schlafen','ein Fussballspiel','ein Schultag']],
+  ['Was dauert ungefähr 5 Minuten?','die Zähne putzen und das Pyjama anziehen',['einmal in die Hände klatschen','eine Nacht schlafen','eine Schulwoche']],
+  ['Was dauert ungefähr 1 Sekunde?','einmal in die Hände klatschen',['ein Buch lesen','zur Schule laufen','ein Fussballspiel']],
+  ['Wie lange schläft ein Kind in der Nacht ungefähr?','10 Stunden',['10 Minuten','10 Sekunden','1 Stunde']],
+  ['Wie lange dauert eine Schullektion?','45 Minuten',['45 Sekunden','4 Stunden','5 Minuten']],
+  ['Eine halbe Stunde hat …','30 Minuten',['15 Minuten','50 Minuten','60 Minuten']],
+  ['Eine Viertelstunde hat …','15 Minuten',['25 Minuten','45 Minuten','4 Minuten']],
+  ['Eine Dreiviertelstunde hat …','45 Minuten',['34 Minuten','75 Minuten','30 Minuten']],
+  ['Wie viele Sekunden hat eine Minute?','60',['100','10','30']],
+  ['Wie viele Minuten hat eine Stunde?','60',['100','24','30']],
+  ['Wie viele Stunden hat ein Tag?','24',['12','60','100']],
+  ['In 60 Minuten läuft der Minutenzeiger …','einmal im Kreis herum',['zweimal im Kreis herum','einen halben Kreis','12-mal im Kreis herum']],
+  ['In 12 Stunden läuft der Stundenzeiger …','einmal im Kreis herum',['zweimal im Kreis herum','einen halben Kreis','60-mal im Kreis herum']],
+  ['Wie lange braucht man ungefähr, um sich für den Sport umzuziehen?','5 Minuten',['5 Sekunden','5 Stunden','50 Minuten']],
+  ['Wie lange dauert die grosse Pause ungefähr?','20 Minuten',['20 Sekunden','2 Stunden','2 Minuten']],
+  ['Was dauert am längsten?','eine Woche',['ein Tag','eine Stunde','100 Minuten']],
+];
+const GD_W_MC = [
+  ['Was wiegt ungefähr 5 g?','ein Blatt Papier',['ein Apfel','eine Katze','ein Velo']],
+  ['Was wiegt ungefähr 100 g?','eine Tafel Schokolade',['ein Fussball','ein Kind','ein Blatt Papier']],
+  ['Was wiegt ungefähr 500 g?','eine Packung Spaghetti',['ein Bleistift','ein Velo','eine Feder']],
+  ['Was wiegt ungefähr 1 kg?','eine Packung Mehl',['eine Büroklammer','ein Auto','ein Blatt Papier']],
+  ['Was wiegt ungefähr 30 kg?','ein Kind in der 3. Klasse',['eine Katze','ein Apfel','ein Elefant']],
+  ['1 kg ist das Gleiche wie …','1000 g',['100 g','10 g','500 g']],
+  ['Ein halbes Kilogramm ist das Gleiche wie …','500 g',['50 g','250 g','5000 g']],
+  ['Was ist schwerer?','1 kg Steine und 1 kg Watte sind gleich schwer',['1 kg Steine','1 kg Watte','Das kann man nicht sagen.']],
+];
+const GD_W_TF = [['Ein Bleistift ist leichter als 100 g.',1],['Ein Kilogramm ist das Gleiche wie 1000 Gramm.',1],['Eine ausgewachsene Katze ist schwerer als 1 kg.',1],['Ein Fussball wiegt weniger als 100 g.',0],['Ein Kind in der dritten Klasse wiegt ungefähr 10 kg.',0],['Eine Zahnbürste ist leichter als 100 g.',1],['Ein Apfel ist schwerer als 1 kg Watte.',0],['Fünf Blätter Papier sind leichter als 100 g.',1],['Eine leere Schultasche wiegt 50 kg.',0]];
+const GD_L_MC = [
+  ['Was fasst ungefähr 1 l?','eine Milchpackung',['ein Teelöffel','ein Putzeimer','eine Badewanne']],
+  ['Was fasst ungefähr 10 l?','ein Putzeimer',['ein Trinkglas','ein Teelöffel','eine Milchpackung']],
+  ['Was fasst ungefähr 200 ml?','ein Trinkglas',['ein Putzeimer','eine Badewanne','ein Teelöffel']],
+  ['Was fasst ungefähr 5 ml?','ein Teelöffel',['ein Trinkglas','eine Giesskanne','ein Putzeimer']],
+  ['Was fasst ungefähr 150 l?','eine volle Badewanne',['ein Trinkglas','eine Tasse','ein Esslöffel']],
+  ['1 l ist das Gleiche wie …','1000 ml',['100 ml','10 ml','500 ml']],
+  ['Ein halber Liter ist das Gleiche wie …','500 ml',['50 ml','250 ml','5000 ml']],
+  ['Ein Viertelliter ist das Gleiche wie …','250 ml',['25 ml','400 ml','750 ml']],
+];
+const GD_L_TF = [['500 ml Wasser ist das Gleiche wie ein halber Liter Wasser.',1],['Ein Litermass hat Platz für 1000 ml.',1],['In einem Trinkglas hat mehr als 100 ml Wasser Platz.',1],['1 Liter ist weniger als 800 Milliliter.',0],['In einen Putzeimer kann man ungefähr 10 l Wasser füllen.',1],['Man braucht 1 l Shampoo, um die Haare einmal zu waschen.',0],['Ein Schluck Wasser ist weniger als 100 ml.',1],['Aus einem nassen Wandtafelschwamm kann man mehr als 1 l Wasser drücken.',0]];
+const GD_UNIT = [['Ein Apfel wiegt ungefähr 150 ___.','g'],['Ein Velo wiegt ungefähr 12 ___.','kg'],['In einen Kochtopf passen ungefähr 3 ___.','l'],['Ein Esslöffel fasst ungefähr 15 ___.','ml'],['Ein Schulzimmer ist ungefähr 8 ___ lang.','m'],['Ein Bleistift ist ungefähr 17 ___ lang.','cm'],['Eine Ameise ist ungefähr 5 ___ lang.','mm'],['Ein Elefant wiegt ungefähr 5000 ___.','kg'],['Eine Badewanne fasst ungefähr 150 ___.','l'],['Eine Zahnpasta-Tube fasst ungefähr 75 ___.','ml'],['Ein Brot wiegt ungefähr 500 ___.','g'],['Eine Türe ist ungefähr 2 ___ hoch.','m'],['Ein Fingernagel ist ungefähr 1 ___ breit.','cm'],['Eine Tafel Schokolade wiegt 100 ___.','g'],['Eine Milchpackung fasst 1 ___.','l']];
+const GD_UNITS_ALL = ['g','kg','ml','l','mm','cm','m'];
+function buildGdQ(item){
+  const b = st(item.id).b, q = {item, retry:false, de:true, math:true, type:'m_'+item.fam};
+  const typed = (n, cands, only) => { q.answer = String(n); if(b >= 3) q.keyboard = true; else q.opts = optsFrom(String(n), [...new Set((cands || []).concat(only ? [] : [n+1,n-1,n+10,n-10,n+100,n-100]))].filter(x => x !== n && x >= 0).map(String), 4); };
+  let n, t;
+  switch(item.fam){
+    case 'g_uhr_lesen': {
+      t = rnd(6, 21)*60 + rnd(0, 11)*5; const h12 = (Math.floor(t/60) % 12) || 12, m = t % 60, base = Math.floor(t/60) >= 12 ? 720 : 0;
+      q.prompt = `Wie spät ist es ${dayPart(t)}?`; q.visual = clockSvg(t, 170);
+      const swap = base + ((m/5) % 12)*60 + (h12 % 12)*5;
+      q.opts = strOpts(fmtT(t), [fmtT(swap), fmtT(t+60), fmtT(t-60), fmtT(Math.floor(t/60)*60 + (60-m) % 60), fmtT(t + (base ? -720 : 720))]);
+      q.sol = `${fmtT(t)} – ${timeWord(t)} ${dayPart(t)}`; break;
+    }
+    case 'g_uhr_sprache': {
+      t = rnd(0, 23)*60 + rnd(1, 11)*5; q.prompt = 'Wie sagt man dieser Uhrzeit?'; q.visual = b < 2 ? clockSvg(t, 140) + digi(t) : digi(t); q.long = true;
+      q.opts = strOpts(timeWord(t), [timeWord(t+60), timeWord(t-60), timeWord(t+30), timeWord(t-30), timeWord(Math.floor(t/60)*60 + (60 - t % 60) % 60)]);
+      q.sol = `${fmtT(t)} = ${timeWord(t)}`; break;
+    }
+    case 'g_uhr_rev': {
+      t = rnd(6, 21)*60 + rnd(0, 11)*5; q.prompt = 'Welche Digitaluhr passt?'; q.mid = `${timeWord(t)} ${dayPart(t)}`;
+      q.opts = strOpts(fmtT(t), [fmtT(t+60), fmtT(t-60), fmtT(t+720), fmtT(t-720), fmtT(t+30), fmtT(t-30)]);
+      q.sol = `${timeWord(t)} ${dayPart(t)} = ${fmtT(t)}`; break;
+    }
+    case 'g_spaeter': {
+      t = rnd(6, 22)*60 + rnd(0, 11)*5; const d = pick([5,10,15,20,25,30,35,40,45,50,55,65,75,90,120,180]), later = b < 2 || Math.random() < .7, r = later ? t + d : t - d;
+      q.prompt = later ? 'Wie spät ist es später?' : 'Wie spät war es vorher?'; q.mid = `${fmtT(t)} → ${durStr(d)} ${later ? 'später' : 'früher'} → ___`;
+      if(b < 2) q.visual = clockSvg(t, 130);
+      const noCarry = later ? Math.floor(t/60)*60 + (t + d) % 60 : Math.floor(t/60)*60 + ((t - d) % 60 + 60) % 60;
+      q.opts = strOpts(fmtT(r), [fmtT(noCarry), fmtT(r+10), fmtT(r-10), fmtT(r+60), fmtT(r-60), fmtT(later ? t - d : t + d)]);
+      q.sol = `${fmtT(t)} ${later ? '+' : '−'} ${durStr(d)} = ${fmtT(r)}`; break;
+    }
+    case 'g_vergangen': {
+      t = rnd(6, 18)*60 + rnd(0, 11)*5; const d = pick([5,10,15,20,25,30,40,45,50,55,60,65,70,75,90,100,120,135,150,180,240]);
+      q.prompt = 'Wie viel Zeit ist vergangen?'; q.visual = b < 2 ? `<div class="clkrow">${clockSvg(t,120)}<span class="arr">→</span>${clockSvg(t+d,120)}</div>` : ''; q.mid = `${fmtT(t)} → ${fmtT(t+d)}`;
+      q.opts = strOpts(durStr(d), [d+5, d-5, d+10, d-10, d+60, d-60, d+30].filter(x => x > 0).map(durStr));
+      q.sol = `Von ${fmtT(t)} bis ${fmtT(t+d)} sind es ${durStr(d)}.`; break;
+    }
+    case 'g_min_s': {
+      const a = rnd(1, 12), s = rnd(0, 11)*5;
+      if(Math.random() < .5){ n = a*60 + s; q.prompt = 'Rechne in Sekunden um.'; q.mid = `${a} min${s ? ' ' + s + ' s' : ''} = ___ s`; typed(n, [a*100+s, a*60, n+60, n-60]); q.sol = `${a} · 60 s${s ? ' + ' + s + ' s' : ''} = ${n} s`; }
+      else { n = a*60 + s; const f = x => `${Math.floor(x/60)} min ${x % 60} s`; q.prompt = 'Rechne um in Minuten und Sekunden.'; q.mid = `${n} s = ___`;
+        q.opts = strOpts(f(n), [`${Math.floor(n/100)} min ${n % 100} s`, f(n+60), f(n-60), `${a} min ${s+10} s`].filter(x => !/-/.test(x))); q.sol = `${n} s = ${f(n)} (60 s = 1 min)`; }
+      break;
+    }
+    case 'g_zeit_erg': {
+      const v = pick([[60,'s','1 min'],[30,'min','30 min'],[60,'min','1 h'],[120,'min','2 h']]), part = v[0] === 30 ? rnd(11, 29) : v[0] === 120 ? rnd(61, 115) : rnd(5, 55);
+      n = v[0] - part; q.prompt = 'Ergänze.'; q.mid = `${part} ${v[1]} + ___ ${v[1]} = ${v[2]}`; typed(n, [100 - part, n+10, n-10].filter(x => x > 0)); q.sol = `${part} ${v[1]} + ${n} ${v[1]} = ${v[2]}${v[2].includes('h') ? ' (' + v[0] + ' min)' : v[2] === '1 min' ? ' (60 s)' : ''}`; break;
+    }
+    case 'g_zeit_schaetzen': { const m = pick(GD_TIME_MC); q.prompt = 'Zeitdauern'; q.mid = m[0]; q.long = true; q.opts = shuffle([m[1], ...m[2]]).map(x => ({t:capFirst(x), ok:x === m[1]})); q.sol = capFirst(m[1]); break; }
+    case 'g_kalender': {
+      const v = pick(['nth','dim','m31','wday','wday','first','kw','kw','plus']);
+      if(v === 'nth'){ const k = rnd(0, 11); q.prompt = 'Kalender'; q.mid = `Wie heisst der ${ORD[k]} Monat im Jahr?`; q.opts = strOpts(MONATE[k], [MONATE[(k+1)%12], MONATE[(k+11)%12], MONATE[(k+2)%12]]); q.sol = `Der ${ORD[k]} Monat ist der ${MONATE[k]}.`; }
+      else if(v === 'dim'){ const k = rnd(0, 11); q.prompt = 'Kalender 2026'; q.mid = `Wie viele Tage hat der ${MONATE[k]}?`; q.opts = strOpts(String(dim(k)), ['28','30','31','29']); q.sol = `Der ${MONATE[k]} 2026 hat ${dim(k)} Tage.`; }
+      else if(v === 'm31'){ q.prompt = 'Kalender'; q.mid = 'Wie viele Monate haben 31 Tage?'; q.opts = strOpts('7', ['6','5','12','8']); q.sol = '7 Monate: Januar, März, Mai, Juli, August, Oktober, Dezember'; }
+      else if(v === 'wday'){ const k = rnd(0, 11), d = rnd(1, dim(k)), w = new Date(2026, k, d).getDay(); q.prompt = 'Kalender 2026'; q.mid = `Welcher Wochentag ist am ${d}. ${MONATE[k]} 2026?`; if(b < 3) q.visual = monthGrid(k, d); q.opts = strOpts(WDAYS[w], [WDAYS[(w+1)%7], WDAYS[(w+6)%7], WDAYS[(w+2)%7], WDAYS[(w+5)%7]]); q.sol = `Der ${d}. ${MONATE[k]} 2026 ist ein ${WDAYS[w]}.`; }
+      else if(v === 'first'){ const k = rnd(0, 11), end = Math.random() < .5, d = end ? dim(k) : 1, w = new Date(2026, k, d).getDay(); q.prompt = 'Kalender 2026'; q.mid = `Mit welchem Wochentag ${end ? 'endet' : 'beginnt'} der ${MONATE[k]} 2026?`; if(b < 3) q.visual = monthGrid(k); q.opts = strOpts(WDAYS[w], [WDAYS[(w+1)%7], WDAYS[(w+6)%7], WDAYS[(w+3)%7]]); q.sol = `Der ${MONATE[k]} 2026 ${end ? 'endet' : 'beginnt'} mit einem ${WDAYS[w]}.`; }
+      else if(v === 'kw'){ const k = rnd(0, 11), d = rnd(1, dim(k)), w = isoWeek(k, d); q.prompt = 'Kalenderwoche (KW)'; q.mid = `Zu welcher Kalenderwoche gehört der ${d}. ${MONATE[k]} 2026?`; q.visual = monthGrid(k, d); q.opts = strOpts(String(w), [w+1, w-1, w+2, w-2].filter(x => x > 0 && x < 54).map(String)); q.sol = `Der ${d}. ${MONATE[k]} liegt in der ${w}. Kalenderwoche.`; }
+      else { const w = rnd(0, 6), k = pick([2,3,5,7,8,10,14]), r = (w + k) % 7; q.prompt = 'Wochentage'; q.mid = `Heute ist ${WDAYS[w]}. Welcher Tag ist in ${k} Tagen?`; q.opts = strOpts(WDAYS[r], [WDAYS[(r+1)%7], WDAYS[(r+6)%7], WDAYS[(w+k+2)%7]]); q.sol = `${WDAYS[w]} + ${k} Tage = ${WDAYS[r]}${k % 7 === 0 ? ' (nach ' + (k/7) + ' Woche' + (k > 7 ? 'n' : '') + ' wieder derselbe Tag)' : ''}`; }
+      break;
+    }
+    case 'g_laenge_um': {
+      const v = pick(['m2cm','cm2m','cm2mm','mm2cm']);
+      if(v === 'm2cm'){ const a = rnd(1, 9), c = pick([0, rnd(1,9), rnd(1,9)*10, rnd(11,99)]); n = a*100 + c; q.prompt = 'Rechne um.'; q.mid = `${a} m${c ? ' ' + c + ' cm' : ''} = ___ cm`; typed(n, c < 10 && c ? [a*10+c] : [a*10, n+100]); q.sol = `${a} m = ${a*100} cm${c ? ', + ' + c + ' cm = ' + n + ' cm' : ''}`; }
+      else if(v === 'cm2m'){ const a = rnd(1, 9), c = pick([0, rnd(1,9), rnd(1,9)*10, rnd(11,99)]); n = a*100 + c; const f = (x, y) => `${x} m ${y} cm`; q.prompt = 'Rechne um.'; q.mid = `${n} cm = ___`; q.opts = strOpts(f(a, c), [f(Math.floor(n/10), n % 100), f(a, (c % 10)*10 + Math.floor(c/10)), f(a*10, c), f(a+1, c), f(a, c*10 % 100)]); q.sol = `${n} cm = ${f(a, c)} (100 cm = 1 m)`; }
+      else if(v === 'cm2mm'){ const a = rnd(1, 30), mm = rnd(0, 9); n = a*10 + mm; q.prompt = 'Rechne um.'; q.mid = `${a} cm${mm ? ' ' + mm + ' mm' : ''} = ___ mm`; typed(n, [a*100+mm, a+mm]); q.sol = `${a} cm = ${a*10} mm${mm ? ', + ' + mm + ' mm = ' + n + ' mm' : ''}`; }
+      else { const a = rnd(1, 90), mm = rnd(0, 9); n = a*10 + mm; const f = (x, y) => `${x} cm ${y} mm`; q.prompt = 'Rechne um.'; q.mid = `${n} mm = ___`; q.opts = strOpts(f(a, mm), [f(Math.floor(n/100), n % 100), f(a+1, mm), f(a, (mm+1) % 10), f(n, 0)]); q.sol = `${n} mm = ${f(a, mm)} (10 mm = 1 cm)`; }
+      break;
+    }
+    case 'g_laenge_erg': {
+      const v = pick(['m','cm','mm','mm']);
+      if(v === 'm'){ const p = rnd(5, 95); n = 100 - p; q.prompt = 'Ergänze auf 1 m.'; q.mid = `${p} cm + ___ cm = 1 m`; typed(n, [p, 90 - p, n+10, n-10].filter(x => x > 0)); q.sol = `${p} cm + ${n} cm = 100 cm = 1 m`; }
+      else if(v === 'cm'){ const tgt = pick([70,80,90,50,60]), p = rnd(5, tgt-5); n = tgt - p; q.prompt = 'Ergänze.'; q.mid = `${p} cm + ___ cm = ${tgt} cm`; typed(n, [100 - p, n+10, n-10].filter(x => x > 0)); q.sol = `${p} cm + ${n} cm = ${tgt} cm`; }
+      else { const tgt = pick([9,10,20,15]), pm = rnd(5, tgt*10 - 5), rm = tgt*10 - pm, f = x => x % 10 ? (Math.floor(x/10) ? Math.floor(x/10) + ' cm ' : '') + (x % 10) + ' mm' : (x/10) + ' cm';
+        q.prompt = 'Ergänze.'; q.mid = `${f(pm)} + ___ = ${tgt} cm`; const naive = (tgt - Math.floor(pm/10))*10 + (10 - pm % 10) % 10;
+        q.opts = strOpts(f(rm), [f(naive), f(rm+10), f(rm-10), f(Math.floor(rm/10)*10 + (10 - rm % 10) % 10)].filter(x => !/-/.test(x))); q.sol = `${f(pm)} + ${f(rm)} = ${tgt} cm`; }
+      break;
+    }
+    case 'g_gewicht_erg': case 'g_hohl_erg': {
+      const w = item.fam === 'g_gewicht_erg', u = w ? 'g' : 'ml', tgt = pick([100,200,500,1000]);
+      const p = pick([rnd(1, tgt/10 - 1)*10, rnd(2, tgt - 2), rnd(1, tgt/10 - 1)*10 + 5]); n = tgt - p;
+      q.prompt = 'Ergänze.'; q.mid = `${p} ${u} + ___ ${u} = ${tgt === 1000 ? (w ? '1 kg' : '1 l') : tgt + ' ' + u}`; typed(n, [n+10, n-10, n+100, n-100, tgt === 1000 ? 100 - p % 100 : tgt - p + 10].filter(x => x > 0 && x !== n));
+      q.sol = `${p} ${u} + ${n} ${u} = ${tgt} ${u}${tgt === 1000 ? ' = ' + (w ? '1 kg' : '1 l') : ''}`; break;
+    }
+    case 'g_gewicht_schaetzen': case 'g_hohl_schaetzen': {
+      const w = item.fam === 'g_gewicht_schaetzen';
+      if(Math.random() < .5){ const m = pick(w ? GD_W_MC : GD_L_MC); q.prompt = w ? 'Gewichte' : 'Hohlmasse'; q.mid = m[0]; q.long = true; q.opts = shuffle([m[1], ...m[2]]).map(x => ({t:capFirst(x), ok:x === m[1]})); q.sol = capFirst(m[1]); }
+      else { const s = pick(w ? GD_W_TF : GD_L_TF); q.prompt = 'Stimmt das?'; q.mid = s[0]; q.opts = [{t:'richtig', ok:!!s[1]}, {t:'falsch', ok:!s[1]}]; q.sol = (s[1] ? 'Richtig: ' : 'Falsch: ') + s[0]; }
+      break;
+    }
+    case 'g_hohl_ablesen': {
+      const quarter = Math.random() < .4; n = quarter ? pick([250,500,750,1000]) : pick([rnd(1,10)*100, rnd(1,19)*50]);
+      q.prompt = 'Wie viel Wasser ist im Messbecher?'; q.visual = cupSvg(n, quarter); q.mid = '___ ml'; typed(n, [n+50, n-50, n+100, n-100, n+150, n-150, n+200].filter(x => x > 0 && x <= 1000), true);
+      q.sol = `Es sind ${n} ml${n === 250 ? ' (¼ l)' : n === 500 ? ' (½ l)' : n === 750 ? ' (¾ l)' : n === 1000 ? ' (1 l)' : ''}.`; break;
+    }
+    case 'g_einheit': { const e = pick(GD_UNIT); q.prompt = 'Welche Masseinheit passt?'; q.mid = e[0]; q.opts = strOpts(e[1], GD_UNITS_ALL); q.sol = e[0].replace('___', e[1]); break; }
+    case 'g_geld_zaehlen': {
+      const list = []; const k = rnd(4, b < 2 ? 6 : 9); for(let i=0;i<k;i++) list.push(pick(b < 2 ? [5000,2000,1000,500,200,100,50,20,10] : DENOM.slice(1)));
+      n = list.reduce((a,c) => a+c, 0); q.prompt = 'Zähle das Geld.'; q.visual = moneyHtml(list);
+      q.opts = strOpts(fmtM(n), [fmtM(n + list[0]), fmtM(n - list[list.length-1]), fmtM(n + 100), fmtM(n - 50), fmtM(n + 1000), fmtM(n - 10)].filter(s => !/-/.test(s)));
+      q.sol = 'Zusammen: ' + fmtM(n); break;
+    }
+    case 'g_geld_legen': {
+      n = rnd(1, 99)*100 + rnd(1, 19)*5; if(b >= 2) n += rnd(1, 9)*10000; const g = greedy(n), show = l => l.map(denomName).join(' + ');
+      const alt = g.slice(); const i = rnd(0, alt.length-1); const swaps = {100000:20000,20000:10000,10000:5000,5000:2000,2000:1000,1000:500,500:200,200:100,100:50,50:20,20:10,10:5,5:10};
+      const w1 = alt.slice(); w1[i] = swaps[w1[i]]; const w2 = g.slice(0, -1); const w3 = g.concat([pick([10,20,100])]);
+      q.prompt = 'Welche Noten und Münzen ergeben genau diesen Betrag?'; q.mid = fmtM(n); q.long = true;
+      q.opts = strOpts(show(g), [show(w1.sort((a,b) => b-a)), show(w2), show(w3)]); q.sol = `${fmtM(n)} = ${show(g)}`; break;
+    }
+    case 'g_geld_um': {
+      const f = rnd(1, 80), r = pick([0, 5, rnd(1,19)*5, rnd(1,9)*10]);
+      if(Math.random() < .5){ n = f*100 + r; q.prompt = 'Rechne in Rappen um.'; q.mid = `${fmtM(n)} = ___ Rp.`; typed(n, r && r < 10 ? [f*10 + r, n+100] : [n+100, n-100, f*100]); q.sol = `1 Fr. = 100 Rp. → ${f} Fr. = ${f*100} Rp.${r ? ', + ' + r + ' Rp. = ' + n + ' Rp.' : ''}`; }
+      else { n = f*100 + r; q.prompt = 'Rechne um in Franken und Rappen.'; q.mid = `${n} Rp. = ___`; q.opts = strOpts(fmtM(n), [fmtM(f*10 + r), fmtM(f*1000 + r), `${f} Fr. ${r*10 % 100} Rp.`, fmtM(n + 100), `${Math.floor(n/10)} Fr. ${n % 10} Rp.`]); q.sol = `${n} Rp. = ${fmtM(n)} (100 Rp. = 1 Fr.)`; }
+      break;
+    }
+    case 'g_geld_erg': {
+      const tgt = pick([100, 5000, 10000, 100000]); let p;
+      if(tgt === 100) p = rnd(1, 19)*5; else if(tgt === 100000) p = rnd(101, 989)*100; else p = rnd(1, tgt/100 - 1)*100 + pick([0, 0, rnd(1,19)*5]);
+      n = tgt - p; const naive = (Math.floor(tgt/100) - Math.floor(p/100))*100 + (p % 100 ? 100 - p % 100 : 0);
+      q.prompt = 'Ergänze den Geldbetrag.'; q.mid = `${fmtM(p)} + ___ = ${fmtM(tgt)}`;
+      q.opts = strOpts(fmtM(n), [fmtM(naive), fmtM(n + 100), fmtM(n - 100), fmtM(n + 10), fmtM(n - 5)].filter(s => !/-/.test(s) && s !== '0 Rp.')); q.sol = `${fmtM(p)} + ${fmtM(n)} = ${fmtM(tgt)}`; break;
+    }
+    case 'g_rueckgeld': {
+      const price = b < 2 ? rnd(2, 49)*100 + rnd(1, 19)*5 : rnd(2, 690)*100 + rnd(1, 19)*5;
+      const note = [1000, 2000, 5000, 10000, 20000, 100000].find(x => x >= price); n = note - price;
+      q.prompt = 'Wie viel Rückgeld bekommst du?'; q.mid = `Einkauf: ${fmtM(price)} · Du bezahlst mit ${fmtM(note)}`; q.visual = moneyHtml([note]);
+      const naive = (Math.floor(note/100) - Math.floor(price/100))*100 + (100 - price % 100) % 100;
+      q.opts = strOpts(fmtM(n), [fmtM(naive), fmtM(n + 100), fmtM(n - 100), fmtM(n + 10), fmtM(n + 1000)].filter(s => !/-/.test(s))); q.sol = `${fmtM(note)} − ${fmtM(price)} = ${fmtM(n)}`; break;
+    }
+    case 'g_rechnung': {
+      const T = [
+        () => { const a = rnd(12, 40), c = rnd(3, 12); return [`Auf dem Pausenplatz sind ${a} Drittklässler und ${c} Fünftklässler. Wie viele Kinder sind es?`, `${a} + ${c}`, [`${a} − ${c}`, `${a} · ${c}`, `${a} + ${a}`], a + c]; },
+        () => { const a = rnd(15, 40), c = rnd(3, 12); return [`In der Sporthalle liegen ${a} Reifen. Jonas räumt ${c} Reifen weg. Wie viele liegen noch da?`, `${a} − ${c}`, [`${a} + ${c}`, `${a} · ${c}`, `${c} − ${a}`], a - c]; },
+        () => { const a = rnd(3, 9), c = rnd(2, 6); return [`Auf dem Pausenplatz hat es ${a} Bänke. Auf jeder Bank sitzen ${c} Kinder. Wie viele Kinder sind es?`, `${a} · ${c}`, [`${a} + ${c}`, `${a} − ${c}`, `${a} : ${c}`], a*c]; },
+        () => { const c = rnd(2, 6), k = rnd(3, 9), a = c*k; return [`${a} Kinder teilen sich in ${c} gleich grosse Gruppen auf. Wie viele Kinder sind in einer Gruppe?`, `${a} : ${c}`, [`${a} − ${c}`, `${a} · ${c}`, `${a} + ${c}`], k]; },
+        () => { const a = rnd(120, 160), c = rnd(100, a-5); return [`Im Schulhaus gehen ${a} Mädchen und ${c} Knaben zur Schule. Wie viele Mädchen sind es mehr?`, `${a} − ${c}`, [`${a} + ${c}`, `${a} : 2`, `${c} · 2`], a - c]; },
+        () => { const a = rnd(18, 26), x = rnd(1, 3), y = rnd(2, 4); return [`In Ninas Klasse sind ${a} Kinder. ${x} Kind${x > 1 ? 'er ziehen' : ' zieht'} weg, und ${y} Kinder kommen dazu. Wie viele Kinder sind es am Schluss?`, `${a} − ${x} + ${y}`, [`${a} − ${x + y}`, `${a} + ${x + y}`, `${x} · ${y} · ${a}`], a - x + y]; },
+        () => { const a = rnd(16, 28), c = rnd(3, 5); return [`In Luans Klasse sind ${a} Kinder. Jedes Kind bekommt ${c} Schulbücher. Wie viele Bücher braucht die Lehrerin?`, `${c} · ${a}`, [`${a} − ${c}`, `${a} + ${c}`, `${a} : ${c}`], a*c]; },
+        () => { const h = pick([24, 30, 36, 40]), k = rnd(10, h/2 - 1); return [`Eine Garderobe hat ${h} Haken. An der Hälfte der Haken hängen Kleider. Wie viele Haken sind leer?`, `${h} : 2`, [`${h} − ${k}`, `${h} · 2`, `${h} − 2`], h/2]; },
+      ];
+      const [txt, right, wrong, res] = pick(T)(); q.prompt = 'Welche Rechnung passt zur Geschichte?'; q.mid = txt; q.opts = strOpts(right, wrong); q.sol = `${right} = ${res}`; break;
+    }
+    case 'g_haus_text': {
+      const v = pick(['a','b','c','d']); const s = rnd(3, 7), w = rnd(2, 5);
+      if(v === 'a'){ n = s*w; q.mid = `Ein Haus hat ${s} Stockwerke. Auf jedem Stock sind ${w} Wohnungen. Wie viele Wohnungen hat das Haus?`; q.sol = `${s} · ${w} = ${n} Wohnungen`; }
+      else if(v === 'b'){ n = 2*s*w; q.mid = `Zwei Häuser haben je ${s} Stockwerke. Auf jedem Stock sind ${w} Wohnungen. Wie viele Wohnungen sind es zusammen?`; q.sol = `${s} · ${w} = ${s*w}, zwei Häuser: ${s*w} + ${s*w} = ${n} Wohnungen`; }
+      else if(v === 'c'){ n = 2 + (s-1)*w; q.mid = `Ein Haus hat ${s} Stockwerke. Im untersten Stock hat es nur 2 Wohnungen und einen Coiffeur. Auf allen anderen Stockwerken sind je ${w} Wohnungen. Wie viele Wohnungen hat das Haus?`; q.sol = `2 + ${s-1} · ${w} = ${n} Wohnungen`; }
+      else { n = (s-1)*w; q.mid = `Ein Haus hat ${s} Stockwerke. Im untersten Stock ist ein Café. Auf allen anderen Stockwerken sind je ${w} Wohnungen. Wie viele Wohnungen hat das Haus?`; q.sol = `Ohne Café: ${s-1} Stockwerke · ${w} = ${n} Wohnungen`; }
+      q.prompt = 'Textaufgabe'; typed(n, [s*w, s+w, n+w, n-w].filter(x => x > 0 && x !== n)); break;
+    }
+    case 'g_diagramm': {
+      const sets = [
+        ['Preise für Haustiere', ['Goldhamster','Meerschweinchen','Landschildkröte','Wellensittich','Kaninchen'], 100, 'Fr.'],
+        ['Körpergrössen der Affen', ['Schimpanse','Dschelada','Pavian','Totenkopfäffchen','Gorilla'], 200, 'cm'],
+        ['Kinder in den Schulhäusern', ['Allmend','Buchsberg','Chilerieg','Fronwald','Grund'], 500, 'K.'],
+        ['Gewicht der Tiere auf dem Bauernhof', ['Zwergschaf','Gebirgsziege','Bernhardiner','Hauskatze','Schwein'], 100, 'kg'],
+      ];
+      const [title, labs, max, unit] = pick(sets), k = rnd(3, 5), step = max/20, rows = shuffle(labs).slice(0, k).map(l => [l, rnd(1, 19)*step]);
+      const r = pick(rows); q.prompt = 'Lies auf dem Balkendiagramm ab.'; q.visual = barSvg(title, rows, max, unit);
+      if(Math.random() < .7 || b < 2){ n = r[1]; q.mid = `${r[0]}: ___ ${unit}`; typed(n, [n + step, n - step, n + max/10, n - max/10, n + 3*step, n - 3*step].filter(x => x > 0), true); q.sol = `${r[0]}: ${n} ${unit}`; }
+      else { const mx = rows.reduce((a,c) => c[1] > a[1] ? c : a); const uniq = rows.filter(x => x[1] === mx[1]).length === 1; if(!uniq){ n = r[1]; q.mid = `${r[0]}: ___ ${unit}`; typed(n); q.sol = `${r[0]}: ${n} ${unit}`; } else { q.mid = 'Welcher Balken ist am längsten?'; q.opts = strOpts(mx[0], rows.map(x => x[0])); q.sol = `${mx[0]} mit ${mx[1]} ${unit}`; } }
+      break;
+    }
+    case 'g_lesetext': {
+      const tx = GD_TEXTS[pick(['fuchs','apfel'])], s = pick(tx.st), lab = ['stimmt','stimmt nicht','steht nicht im Text'];
+      q.prompt = 'Lies den Text. Stimmt die Aussage?'; q.visual = `<div class="ltext"><b>${tx.title}</b><p>${tx.text}</p></div>`; q.mid = s[0];
+      q.opts = lab.map((t,i) => ({t, ok:i === s[1]})); q.sol = `${lab[s[1]]}: ${s[0]}`; break;
+    }
+    case 'g_rechenkette': {
+      const ops = ['+','−','·',':'], ap = (x, o, d) => o === '+' ? x + d : o === '−' ? x - d : o === '·' ? x * d : (x % d ? NaN : x / d);
+      let ok = false, txt, ans, dice, res;
+      for(let tries=0; tries<200 && !ok; tries++){
+        dice = shuffle([1,2,3,4,5,6,7,8,9]).slice(0, 3); const s0 = pick(dice), rest = dice.filter(x => x !== s0), o1 = pick(ops), o2 = pick(ops), d1 = rest[0], d2 = rest[1];
+        const v1 = ap(s0, o1, d1); res = ap(v1, o2, d2); if(!Number.isInteger(v1) || !Number.isInteger(res) || v1 < 0 || res < 0) continue;
+        const pos = rnd(0, 2), vals = [s0, d1, d2];
+        const works = dice.filter(c => { const vv = vals.slice(); vv[pos] = c; const a = ap(vv[0], o1, vv[1]); return Number.isInteger(a) && a >= 0 && ap(a, o2, vv[2]) === res; });
+        if(works.length !== 1) continue;
+        ok = true; ans = vals[pos]; const sh = vals.map((v,i) => i === pos ? '___' : v); txt = `${sh[0]} ${o1} ${sh[1]} ${o2} ${sh[2]} = ${res}`;
+      }
+      q.prompt = `Würfel: ${dice.join(', ')} · Welche Ziffer fehlt?`; q.mid = txt + ' (von links nach rechts rechnen)'; q.opts = dice.map(d => ({t:String(d), ok:d === ans})); q.sol = txt.replace('___', ans).replace(' (von links nach rechts rechnen)', ''); break;
+    }
+    case 'g_sudoku': {
+      let g = [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]]; const perm = shuffle([1,2,3,4]); g = g.map(r => r.map(v => perm[v-1]));
+      if(Math.random() < .5) g = [g[1], g[0], g[2], g[3]]; if(Math.random() < .5) g = g.map(r => [r[0], r[1], r[3], r[2]]);
+      const rr = rnd(0, 3), cc = rnd(0, 3), blanks = new Set([rr*4+cc]); while(blanks.size < (b < 2 ? 4 : 7)){ const x = rnd(0, 15); if(Math.floor(x/4) !== rr) blanks.add(x); }
+      let html = '<table class="sudo">'; for(let i=0;i<4;i++){ html += '<tr>'; for(let j=0;j<4;j++){ const k = i*4+j; html += `<td class="${k === rr*4+cc ? 'q' : ''}">${k === rr*4+cc ? '?' : blanks.has(k) ? '' : g[i][j]}</td>`; } html += '</tr>'; } html += '</table>';
+      q.prompt = 'Mini-Sudoku: 1, 2, 3, 4 stehen in jeder Zeile, Spalte und in jedem Viererfeld genau einmal.'; q.visual = html; q.mid = 'Welche Zahl gehört ins Feld mit dem «?»'; q.opts = [1,2,3,4].map(v => ({t:String(v), ok:v === g[rr][cc]})); q.sol = `Ins Feld gehört die ${g[rr][cc]}: Sie fehlt in dieser Zeile.`; break;
+    }
+  }
+  return q;
+}
+
+const isMath = i => i && (i.unit === 'm1' || i.unit === 'm2' || i.unit === 'mx' || isGd(i));
 function buildMathQ(item, forceType){
   if(item.unit === 'm2') return buildGeoQ(item);
+  if(isGd(item)) return buildGdQ(item);
   const b = st(item.id).b, q = {item, retry:false, de:true, math:true, type:'m_'+item.fam};
   const typed = (n) => { q.answer = String(n); if(b >= 3){ q.keyboard = true; } else q.opts = numOpts(n); };
   let n;
@@ -1816,6 +2136,7 @@ function renderMathQ(q, opts){
 UNITS.push(buildMathUnit());
 UNITS.push(buildExamUnit());
 UNITS.push(buildGeoUnit());
+['g1','g2','g3','g4'].forEach(id => UNITS.push(buildGdUnit(id)));
 const isEn = i => !!(i && (i.unit === 'u2' || i.unit === 'u3' || i.unit === 'u4') && i.kind !== 'e4x');
 const ITEMS = {}; UNITS.forEach(u => u.items.forEach(i => ITEMS[i.id] = i));
 const unitById = id => UNITS.find(u => u.id === id);
@@ -1916,6 +2237,30 @@ GOALS.m2 = [
   {lvl:'Grund', t:'Ich beschreibe, wo etwas liegt (links, rechts, zwischen).', ids:() => byGroup('m2','lage'), need:3},
   {lvl:'Profi', t:'Ich kenne den Spielwürfel und stelle mir das Kippen vor.', ids:() => byGroup('m2','wuerfel'), need:3},
 ];
+GOALS.g1 = [
+  {lvl:'Grund', t:'Ich lese die Uhrzeit auf der Zeigeruhr und der Digitaluhr ab.', ids:() => byGroup('g1','g_uhr_lesen','g_uhr_rev'), need:3},
+  {lvl:'Grund', t:'Ich sage die Uhrzeit in Alltagssprache (Viertel nach, halb, fünf vor …).', ids:() => byGroup('g1','g_uhr_sprache'), need:3},
+  {lvl:'Grund', t:'Ich rechne mit Zeitpunkten und Zeitdauern.', ids:() => byGroup('g1','g_spaeter','g_vergangen'), need:3},
+  {lvl:'Grund', t:'Ich kenne die Zeiteinheiten s, min, h und rechne sie um.', ids:() => byGroup('g1','g_min_s','g_zeit_erg','g_zeit_schaetzen'), need:3},
+  {lvl:'Profi', t:'Ich finde mich im Kalender zurecht (Monate, Wochentage, Kalenderwochen).', ids:() => byGroup('g1','g_kalender'), need:4},
+];
+GOALS.g2 = [
+  {lvl:'Grund', t:'Ich rechne Längen um und ergänze sie (m, cm, mm).', ids:() => byGroup('g2','g_laenge_um','g_laenge_erg'), need:3},
+  {lvl:'Grund', t:'Ich ergänze Gewichte auf 100 g, 500 g und 1 kg.', ids:() => byGroup('g2','g_gewicht_erg'), need:3},
+  {lvl:'Grund', t:'Ich ergänze Hohlmasse und lese den Messbecher ab.', ids:() => byGroup('g2','g_hohl_erg','g_hohl_ablesen'), need:3},
+  {lvl:'Profi', t:'Ich schätze Gewichte und Hohlmasse und wähle die passende Einheit.', ids:() => byGroup('g2','g_gewicht_schaetzen','g_hohl_schaetzen','g_einheit'), need:4},
+];
+GOALS.g3 = [
+  {lvl:'Grund', t:'Ich zähle Noten und Münzen zusammen.', ids:() => byGroup('g3','g_geld_zaehlen','g_geld_legen'), need:3},
+  {lvl:'Grund', t:'Ich rechne Franken und Rappen um.', ids:() => byGroup('g3','g_geld_um'), need:3},
+  {lvl:'Profi', t:'Ich ergänze Geldbeträge und berechne das Rückgeld.', ids:() => byGroup('g3','g_geld_erg','g_rueckgeld'), need:4},
+];
+GOALS.g4 = [
+  {lvl:'Grund', t:'Ich finde die passende Rechnung zu einer Geschichte.', ids:() => byGroup('g4','g_rechnung','g_haus_text'), need:3},
+  {lvl:'Grund', t:'Ich lese Werte aus einem Balkendiagramm ab.', ids:() => byGroup('g4','g_diagramm'), need:3},
+  {lvl:'Profi', t:'Ich prüfe Aussagen zu einem Sachtext: stimmt, stimmt nicht, steht nicht da.', ids:() => byGroup('g4','g_lesetext'), need:4},
+  {lvl:'Profi', t:'Ich knoble: Würfel-Rechenketten und Mini-Sudoku.', ids:() => byGroup('g4','g_rechenkette','g_sudoku'), need:3},
+];
 const SKILL_NAMES = {n_find:'Nomen erkennen', n_art:'Begleiter', n_gender:'Geschlecht', n_num:'Einzahl / Mehrzahl erkennen', n_pl:'Mehrzahl bilden', n_pl_hard:'Mehrzahl mit Umlaut / Dopplung', n_sg:'Einzahl bilden', n_comp:'Nomen zusammensetzen', n_split:'Zusammengesetzte Nomen zerlegen', n_v2n:'Verb → Nomen', find:'Verben erkennen', inf:'Grundform finden', person:'Personalform bestimmen', pron:'Pronomen zuordnen', end:'Endungen', conj_regel:'Regelmässige Verben', conj_unregel:'Unregelmässige Verben', habensein:'haben und sein', modal:'Modalverben'};
 /* Karten auf der Startseite: eine Karte kann mehrere Units bündeln */
 const DECKS = [
@@ -1927,6 +2272,10 @@ const DECKS = [
   {id:'n1', subject:'NMG', get label(){ const t = new Date(); t.setHours(0,0,0,0); const d = Math.round((new Date(2026,11,11) - t) / 864e5); return d > 1 ? 'Prüfung 11. Dez. · noch ' + d + ' Tage' : d === 1 ? 'Prüfung 11. Dez. · morgen!' : d === 0 ? 'Prüfung · heute!' : 'Tiere'; }, title:'Delfine', units:['n1']},
   {id:'m1', subject:'Mathematik', label:'Zahlenraum', title:'Zahlen bis 1000', units:['m1']},
   {id:'m2', subject:'Mathematik', label:'Geometrie', title:'Raum & Lage', units:['m2']},
+  {id:'g1', subject:'Mathematik', label:'Grössen & Daten', title:'Uhrzeit & Kalender', units:['g1']},
+  {id:'g2', subject:'Mathematik', label:'Grössen & Daten', title:'Längen, Gewichte, Liter', units:['g2']},
+  {id:'g3', subject:'Mathematik', label:'Grössen & Daten', title:'Geld', units:['g3']},
+  {id:'g4', subject:'Mathematik', label:'Grössen & Daten', title:'Sachaufgaben & Diagramme', units:['g4']},
   {id:'mx', subject:'Mathematik', get label(){ const d = examDays(); return d > 1 ? '1. Dez. · noch ' + d + ' Tage' : d === 1 ? '1. Dez. · morgen!' : d === 0 ? '1. Dez. · heute!' : 'Prüfung vom 1. Dez.'; }, title:'Lernkontrolle', units:['mx'], exam:true},
 ];
 const SUBJ = {
