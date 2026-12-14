@@ -1002,6 +1002,22 @@ const NMG_MC = [
   ['Wie heisst der kräftige Teil vor der Fluke?', 'Schwanzmuskeln', ['Melone','Finne','Flipper'], 'koerper'],
   ['Wie viele Flipper hat ein Delfin?', 'zwei, einen linken und einen rechten', ['einen','vier','keinen'], 'koerper'],
   ['Wie heisst die Rückenflosse noch?', 'Finne', ['Fluke','Flipper','Melone'], 'koerper'],
+  ['Echolot, Schritt 1: Womit beginnt die Echoortung?', 'Der Delfin macht Klicklaute.', ['Das Echo kommt zurück.','Der Delfin weiss, wo der Fisch ist.','Der Schall trifft auf einen Fisch.'], 'echolot'],
+  ['Echolot, Schritt 2: Durch welchen Körperteil schickt der Delfin die Klicklaute nach vorne?', 'durch die Melone (die runde Stirn)', ['durch die Fluke','durch die Finne','durch die Flipper'], 'echolot'],
+  ['Echolot, Schritt 3: Was passiert mit den Schallwellen?', 'Sie treffen auf einen Fisch und prallen zurück.', ['Sie verschwinden im Wasser.','Sie machen den Fisch müde.','Sie fliegen in die Luft.'], 'echolot'],
+  ['Echolot, Schritt 4: Wie nennt man den Schall, der zurückkommt?', 'Echo', ['Pfiff','Blasloch','Welle'], 'echolot'],
+  ['Echolot, Schritt 5: Womit nimmt der Delfin das Echo auf?', 'mit dem Unterkiefer, der es zum Ohr leitet', ['mit der Finne','mit den Augen','mit dem Blasloch'], 'echolot'],
+  ['Echolot, Schritt 6: Was weiss der Delfin dank dem Echo?', 'wo die Beute ist, wie gross sie ist und wie weit weg', ['wie spät es ist','wie kalt das Wasser ist','wie alt der Fisch ist'], 'echolot'],
+  ['Wann braucht der Delfin sein Echolot besonders?', 'im trüben oder dunklen Wasser', ['nur an Land','beim Schlafen an der Oberfläche','nur bei Sonnenschein'], 'echolot'],
+  ['Welche Antwort beschreibt das Echolot am besten?', 'Der Delfin schickt Klicklaute durch die Melone. Sie prallen an einem Fisch ab. Das Echo kommt zurück, und der Delfin weiss, wo der Fisch ist.', ['Der Delfin pfeift laut, damit die Fische Angst bekommen.','Der Delfin schaut mit seinen Augen sehr weit.','Der Delfin riecht die Fische mit dem Blasloch.'], 'echolot'],
+  ['Warum ist Müll im Meer gefährlich für Delfine?', 'Delfine fressen Plastik oder verfangen sich darin.', ['Müll macht das Wasser wärmer.','Müll vertreibt die Haie.','Müll ist nicht gefährlich.'], 'schutz'],
+  ['Warum sind Fischernetze gefährlich für Delfine?', 'Delfine verfangen sich und können nicht mehr zum Atmen auftauchen.', ['Die Netze sind zu bunt.','Die Netze machen Lärm.','Die Delfine fressen die Netze.'], 'schutz'],
+  ['Warum ist Lärm von Schiffen gefährlich für Delfine?', 'Er stört die Echoortung. Delfine verirren sich und stranden.', ['Delfine können dann nicht schlafen, weil es hell ist.','Lärm macht das Wasser salziger.','Lärm ist für Delfine nicht gefährlich.'], 'schutz'],
+  ['Warum sind Gift und Öl im Meer gefährlich für Delfine?', 'Delfine und ihre Beutetiere werden krank.', ['Delfine rutschen auf dem Öl aus.','Das Wasser wird zu kalt.','Delfine mögen den Geruch nicht.'], 'schutz'],
+  ['Delfine können bis zu 15 Minuten unter Wasser bleiben, …', 'ohne Luft zu holen', ['ohne zu schwimmen','ohne zu fressen','ohne die Augen zu öffnen'], 'leben'],
+  ['Wie lange dauert Ausatmen und Einatmen beim Delfin?', 'weniger als 1 Sekunde', ['etwa 1 Minute','etwa 15 Minuten','eine Stunde'], 'leben'],
+  ['Wie jagen Delfine einen Fischschwarm zuerst?', 'Sie schwimmen im Kreis um den Schwarm und drängen ihn zusammen.', ['Sie warten am Meeresgrund.','Jeder Delfin jagt allein.','Sie springen aus dem Wasser.'], 'jagd'],
+  ['Was passiert, wenn der Fischschwarm dicht zusammen ist?', 'Ein Delfin nach dem anderen schwimmt in die Mitte und fängt Fische. Die anderen passen auf, dass kein Fisch entkommt.', ['Alle Delfine schwimmen weg.','Die Delfine schlafen ein.','Die Fische greifen die Delfine an.'], 'jagd'],
 ];
 const NMG_PREY = ['einen Fisch','eine Qualle','einen Krebs','eine Garnele','eine Robbe','einen Pinguin','einen Tintenfisch','einen Seevogel','einen Hai','einen Aal'];
 const NMG_NOPREY = ['eine Kuh','ein Huhn','einen Schmetterling','einen Hirsch','eine Maus','einen Apfel','Seetang','einen Igel','eine Biene','Gras'];
@@ -1114,7 +1130,7 @@ function renderNmgQ(q, opts){
       body = opts(); break;
     case 'mc':
       prompt = `<div class="qhint">Delfin-Wissen</div><div class="qtext de" style="font-size:clamp(22px,3.8vw,32px)">${esc(it.q)}</div>`;
-      body = opts(); break;
+      body = opts([it.a, ...it.wrong].some(t => t.length > 34) ? 'long' : ''); break;
     case 'part_name':
       prompt = `<div class="qhint">Wie heisst Nummer ${it.idx+1}?</div>${dolphinSvg(q)}`;
       body = opts(); break;
@@ -1601,12 +1617,12 @@ function examDays(){ const t = new Date(); t.setHours(0,0,0,0); return Math.roun
 /* ---------------- Mathematik: Grössen und Daten (Arbeitsheft 3) ---------------- */
 const GD = {
   g1: {name:'Uhrzeit & Kalender', fams:[['g_uhr_lesen','Uhrzeit ablesen'],['g_uhr_sprache','Uhrzeit in Alltagssprache'],['g_uhr_rev','Alltagssprache zur Digitaluhr'],['g_spaeter','Minuten später/früher'],['g_vergangen','Wie viel Zeit ist vergangen?'],['g_min_s','Minuten und Sekunden umrechnen'],['g_zeit_erg','Zeit ergänzen'],['g_zeit_schaetzen','Zeitdauern schätzen'],['g_kalender','Kalender 2026']]},
-  g2: {name:'Längen, Gewichte, Liter', fams:[['g_laenge_um','Längen umrechnen'],['g_laenge_erg','Längen ergänzen'],['g_gewicht_erg','Gewichte ergänzen'],['g_gewicht_schaetzen','Gewichte schätzen'],['g_hohl_erg','Hohlmasse ergänzen'],['g_hohl_ablesen','Messbecher ablesen'],['g_hohl_schaetzen','Hohlmasse schätzen'],['g_einheit','Passende Masseinheit']]},
+  g2: {name:'Längen, Gewichte, Liter', fams:[['g_laenge_um','Längen umrechnen'],['g_laenge_gross','km, m, cm, mm umwandeln',2],['g_laenge_schaetzen','Längen schätzen',1.5],['g_laenge_erg','Längen ergänzen'],['g_gewicht_erg','Gewichte ergänzen'],['g_gewicht_schaetzen','Gewichte schätzen'],['g_hohl_erg','Hohlmasse ergänzen'],['g_hohl_ablesen','Messbecher ablesen'],['g_hohl_schaetzen','Hohlmasse schätzen'],['g_einheit','Passende Masseinheit']]},
   g3: {name:'Geld', fams:[['g_geld_zaehlen','Geld zählen'],['g_geld_legen','Betrag legen'],['g_geld_um','Franken und Rappen umrechnen'],['g_geld_erg','Geldbeträge ergänzen'],['g_rueckgeld','Rückgeld']]},
   g4: {name:'Sachaufgaben & Diagramme', fams:[['g_rechnung','Passende Rechnung finden'],['g_haus_text','Textaufgaben: Häuser'],['g_diagramm','Balkendiagramm lesen'],['g_lesetext','Sachtext: stimmt das?'],['g_rechenkette','Würfel-Rechenketten'],['g_sudoku','Mini-Sudoku']]},
 };
 const isGd = i => i && /^g[1-4]$/.test(i.unit);
-function buildGdUnit(id){ return {id, subject:'Mathematik', name:'Grössen', title:GD[id].name, items:GD[id].fams.map(f => ({id:id+'-'+f[0].slice(2), unit:id, kind:'mq', fam:f[0], group:f[0], q:f[1]}))}; }
+function buildGdUnit(id){ return {id, subject:'Mathematik', name:'Grössen', title:GD[id].name, items:GD[id].fams.map(f => ({id:id+'-'+f[0].slice(2), unit:id, kind:'mq', fam:f[0], group:f[0], q:f[1], w:f[2] || 1}))}; }
 const p2 = n => String(n).padStart(2, '0');
 const fmtT = t => { t = ((t % 1440) + 1440) % 1440; return p2(Math.floor(t/60)) + ':' + p2(t % 60); };
 const durStr = d => d < 60 ? d + ' min' : Math.floor(d/60) + ' h' + (d % 60 ? ' ' + (d % 60) + ' min' : '');
@@ -1776,11 +1792,31 @@ function buildGdQ(item){
       else { const a = rnd(1, 90), mm = rnd(0, 9); n = a*10 + mm; const f = (x, y) => `${x} cm ${y} mm`; q.prompt = 'Rechne um.'; q.mid = `${n} mm = ___`; q.opts = strOpts(f(a, mm), [f(Math.floor(n/100), n % 100), f(a+1, mm), f(a, (mm+1) % 10), f(n, 0)]); q.sol = `${n} mm = ${f(a, mm)} (10 mm = 1 cm)`; }
       break;
     }
+    case 'g_laenge_gross': {
+      const v = pick(['km2m','m2km','m2mm','mm2m','cm2mm','m2cm','cm2m','mm2cm','kmm2m','cm2m2']);
+      const sol = (t) => q.sol = t;
+      if(v === 'km2m'){ const a = rnd(1, 9); n = a*1000; q.prompt = 'Schreibe in m.'; q.mid = `${a} km = ___ m`; typed(n, [a*100, a*10000, a*10], true); sol(`1 km = 1000 m → ${a} km = ${n} m`); }
+      else if(v === 'kmm2m'){ const a = rnd(1, 9), m = pick([rnd(1,9)*100, rnd(1,9)*100, rnd(1,99)*10, rnd(1,99)]); n = a*1000 + m; q.prompt = 'Schreibe in m.'; q.mid = `${a} km ${m} m = ___ m`; typed(n, [a*100 + m, a + m, a*10000 + m, n + 1000].filter(x => x !== n), true); sol(`${a} km = ${a*1000} m, + ${m} m = ${n} m`); }
+      else if(v === 'm2km'){ const a = rnd(1, 9), m = rnd(1, 9)*100; n = a*1000 + m; const f = (x, y) => `${x} km ${y} m`; q.prompt = 'Rechne um.'; q.mid = `${n} m = ___`; q.opts = strOpts(f(a, m), [f(a*10 + m/100, 0), f(Math.floor(n/100), n % 100), f(a+1, m), f(a, m/10)]); sol(`${n} m = ${f(a, m)} (1000 m = 1 km)`); }
+      else if(v === 'm2mm'){ const a = pick([rnd(1, 9), rnd(10, 60)]); n = a*1000; q.prompt = 'Schreibe in mm.'; q.mid = `${a} m = ___ mm`; typed(n, [a*10, a*100, a*10000], true); sol(`1 m = 100 cm = 1000 mm → ${a} m = ${n} mm`); }
+      else if(v === 'mm2m'){ const a = rnd(1, 9); n = a; q.prompt = 'Schreibe in m.'; q.mid = `${a*1000} mm = ___ m`; typed(n, [a*10, a*100, a+1, a*1000].filter(x => x !== n), true); sol(`1000 mm = 1 m → ${a*1000} mm = ${a} m`); }
+      else if(v === 'cm2mm'){ const a = pick([rnd(1, 9), rnd(1, 9)*10, rnd(11, 99)]); n = a*10; q.prompt = 'Schreibe in mm.'; q.mid = `${a} cm = ___ mm`; typed(n, [a*100, a, a*1000], true); sol(`1 cm = 10 mm → ${a} cm = ${n} mm`); }
+      else if(v === 'm2cm'){ const a = pick([rnd(1, 9), rnd(10, 40)]), c = pick([0, 0, rnd(1, 9)*10, rnd(11, 99)]); n = a*100 + c; q.prompt = 'Schreibe in cm.'; q.mid = `${a} m${c ? ' ' + c + ' cm' : ''} = ___ cm`; typed(n, [a*10 + c, a*1000 + c, a + c, n + 100].filter(x => x !== n), true); sol(`1 m = 100 cm → ${a} m = ${a*100} cm${c ? ', + ' + c + ' cm = ' + n + ' cm' : ''}`); }
+      else if(v === 'mm2cm'){ const a = pick([rnd(1, 9), rnd(1, 9)*10, rnd(11, 50)]); n = a; q.prompt = 'Schreibe in cm.'; q.mid = `${a*10} mm = ___ cm`; typed(n, [a*10, a*100, a+10].filter(x => x !== n), true); sol(`10 mm = 1 cm → ${a*10} mm = ${a} cm`); }
+      else { const a = pick([rnd(1, 9), rnd(10, 60)]); n = a; q.prompt = 'Schreibe in m.'; q.mid = `${a*100} cm = ___ m`; typed(n, [a*10, a*100, a*1000].filter(x => x !== n), true); sol(`100 cm = 1 m → ${a*100} cm = ${a} m`); }
+      break;
+    }
+    case 'g_laenge_schaetzen': {
+      const L = [['eine Stadt (Breite)','1 km 800 m',1800000],['ein Auto','4 m 50 cm',4500],['eine Katze','70 cm',700],['ein Velo','180 cm',1800],['eine Wespe','26 mm',26],['ein Turnschuh (Höhe)','15 cm',150],['ein Bus','11 m',11000],['eine Türe (Höhe)','2 m',2000],['ein Bleistift','17 cm',170],['eine Ameise','5 mm',5],['ein Fussballfeld','100 m',100000],['ein Kind der 3. Klasse (Grösse)','1 m 30 cm',1300],['ein Fingernagel (Breite)','1 cm',10],['ein Wanderweg auf einen Hügel','3 km',3000000],['ein Marienkäfer','7 mm',7],['ein Esstisch (Länge)','1 m 60 cm',1600]];
+      const r = pick(L), wrong = shuffle(L.filter(x => Math.max(x[2], r[2]) / Math.min(x[2], r[2]) >= 2.5)).slice(0, 3);
+      q.prompt = 'Welche Länge passt am besten?'; q.mid = `Wie lang ist ${r[0]}?`; q.opts = shuffle([r, ...wrong]).map(x => ({t:x[1], ok:x === r}));
+      q.sol = `${capFirst(r[0])}: ungefähr ${r[1]}`; break;
+    }
     case 'g_laenge_erg': {
       const v = pick(['m','cm','mm','mm']);
       if(v === 'm'){ const p = rnd(5, 95); n = 100 - p; q.prompt = 'Ergänze auf 1 m.'; q.mid = `${p} cm + ___ cm = 1 m`; typed(n, [p, 90 - p, n+10, n-10].filter(x => x > 0)); q.sol = `${p} cm + ${n} cm = 100 cm = 1 m`; }
       else if(v === 'cm'){ const tgt = pick([70,80,90,50,60]), p = rnd(5, tgt-5); n = tgt - p; q.prompt = 'Ergänze.'; q.mid = `${p} cm + ___ cm = ${tgt} cm`; typed(n, [100 - p, n+10, n-10].filter(x => x > 0)); q.sol = `${p} cm + ${n} cm = ${tgt} cm`; }
-      else { const tgt = pick([9,10,20,15]), pm = rnd(5, tgt*10 - 5), rm = tgt*10 - pm, f = x => x % 10 ? (Math.floor(x/10) ? Math.floor(x/10) + ' cm ' : '') + (x % 10) + ' mm' : (x/10) + ' cm';
+      else { const tgt = pick([9,10,20,15,25,25,25]), pm = rnd(5, tgt*10 - 5), rm = tgt*10 - pm, f = x => x % 10 ? (Math.floor(x/10) ? Math.floor(x/10) + ' cm ' : '') + (x % 10) + ' mm' : (x/10) + ' cm';
         q.prompt = 'Ergänze.'; q.mid = `${f(pm)} + ___ = ${tgt} cm`; const naive = (tgt - Math.floor(pm/10))*10 + (10 - pm % 10) % 10;
         q.opts = strOpts(f(rm), [f(naive), f(rm+10), f(rm-10), f(Math.floor(rm/10)*10 + (10 - rm % 10) % 10)].filter(x => !/-/.test(x))); q.sol = `${f(pm)} + ${f(rm)} = ${tgt} cm`; }
       break;
@@ -2185,6 +2221,7 @@ GOALS.d1 = [
   {lvl:'Profi', t:'Ich kenne dürfen, können, mögen, müssen, sollen, wollen.', skills:['modal'], need:15},
 ];
 GOALS.n1 = [
+  {lvl:'Profi', t:'Ich erkläre das Echolot in Schritten: Klicklaute, Melone, Echo, Unterkiefer.', ids:() => byGroup('n1','echolot'), need:3},
   {lvl:'Grund', t:'Ich kenne 6 Delfinarten und ihre wichtigsten Merkmale.', ids:() => unitById('n1').items.filter(i => i.kind === 'spfact').map(i => i.id), need:2},
   {lvl:'Grund', t:'Ich kenne die Unterschiede zwischen Delfin und Fisch.', ids:() => byGroup('n1','leben'), need:2},
   {lvl:'Grund', t:'Ich kenne die Körperteile eines Delfins.', ids:() => byGroup('n1','koerper'), need:2},
@@ -2246,6 +2283,8 @@ GOALS.g1 = [
 ];
 GOALS.g2 = [
   {lvl:'Grund', t:'Ich rechne Längen um und ergänze sie (m, cm, mm).', ids:() => byGroup('g2','g_laenge_um','g_laenge_erg'), need:3},
+  {lvl:'Grund', t:'Ich wandle km, m, cm und mm um (z.B. 2 km 400 m = 2400 m, 8 m = 8000 mm).', ids:() => byGroup('g2','g_laenge_gross'), need:4},
+  {lvl:'Grund', t:'Ich schätze Längen von Gegenständen (Velo, Auto, Wespe …).', ids:() => byGroup('g2','g_laenge_schaetzen'), need:3},
   {lvl:'Grund', t:'Ich ergänze Gewichte auf 100 g, 500 g und 1 kg.', ids:() => byGroup('g2','g_gewicht_erg'), need:3},
   {lvl:'Grund', t:'Ich ergänze Hohlmasse und lese den Messbecher ab.', ids:() => byGroup('g2','g_hohl_erg','g_hohl_ablesen'), need:3},
   {lvl:'Profi', t:'Ich schätze Gewichte und Hohlmasse und wähle die passende Einheit.', ids:() => byGroup('g2','g_gewicht_schaetzen','g_hohl_schaetzen','g_einheit'), need:4},
